@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "CellRects.hh"
-#include "Tomos/gpu/TRenderLimits.hh"
 #include "Tomos/systems/asset/TGltfLoader.hh"
 
 namespace NocInDan
@@ -48,7 +47,7 @@ namespace NocInDan
         {
             uint32_t m_width, m_height, m_pad0, m_pad1;
         };
-        const size_t layerBytes = Tomos::g_kMaxGroundLayers * sizeof( GroundLayerGpu );
+        const size_t layerBytes = g_kMaxGroundLayers * sizeof( GroundLayerGpu );
         const size_t idWords    = ( p_world.m_tiles.size() + 3 ) / 4;
 
         std::vector<std::byte> data( sizeof( Header ) + layerBytes + idWords * sizeof( uint32_t ) );

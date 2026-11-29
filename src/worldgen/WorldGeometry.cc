@@ -10,8 +10,6 @@
 #include "GroundTileDef.hh"
 #include "Tomos/core/app/TApplication.hh"
 #include "Tomos/core/scene/TScene.hh"
-#include "Tomos/gpu/TRenderLimits.hh"
-#include "Tomos/gpu/vulkan/TMeshTechnique.hh"
 #include "Tomos/gpu/vulkan/TVkGpu.hh"
 #include "Tomos/gpu/vulkan/TVkMaterial.hh"
 #include "Tomos/gpu/vulkan/renderer/TVkClusteredRenderer.hh"
@@ -28,7 +26,6 @@ namespace NocInDan
         constexpr float       g_kSlabHeight      = 0.5f;
         constexpr float       g_kWallHeight      = 4.0f;
 
-        // Ocean (one merged mesh) and land chunks (one shared Ground-technique material), registered
         // as one asset and attached under p_parent.
         void buildGroundMeshes( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, Tomos::TSceneNode& p_parent, const WorldMap& p_map )
         {
@@ -68,8 +65,8 @@ namespace NocInDan
             }
 
             // Layer table indexed by GroundTileId; the shader blends between land layers per cell.
-            std::array<GroundLayerGpu, Tomos::g_kMaxGroundLayers> layers{};
-            static_assert( static_cast<size_t>( GroundTileId::Count ) <= Tomos::g_kMaxGroundLayers );
+            std::array<GroundLayerGpu, g_kMaxGroundLayers> layers{};
+            static_assert( static_cast<size_t>( GroundTileId::Count ) <= g_kMaxGroundLayers );
             for ( const GroundTileDef& def : builtinGroundTiles() )
             {
                 const Tomos::TVkImage* albedo = loadAlbedo( def );
@@ -83,7 +80,7 @@ namespace NocInDan
 
             const std::vector<std::byte> groundData = buildGroundShaderData( p_map, layers );
             Tomos::TVkMaterialDesc       landDesc{};
-            landDesc.m_technique        = Tomos::TMeshTechniqueId::Ground;
+            landDesc.m_technique        = p_gpu.renderer()->findMeshTechnique( g_kGroundTechnique ).value_or( Tomos::TMeshTechniqueId::Forward );
             landDesc.m_baseTexture      = &p_gpu.defaultTexture();
             landDesc.m_storageData      = groundData;
             const uint32_t landMaterial = addMaterial( landDesc );

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include "Tomos/gpu/vulkan/TVkMesh.hh"
@@ -11,12 +13,15 @@
 namespace Tomos
 {
     class TVkGpu;
-}
+}  // namespace Tomos
 
 namespace NocInDan
 {
 
-    // Ground layer table entry, indexed by GroundTileId (matches GroundLayer in ground.frag).
+    inline constexpr uint32_t g_kMaxGroundLayers = 32;
+
+    inline constexpr std::string_view g_kGroundTechnique = "nocindan_ground";
+
     struct GroundLayerGpu
     {
         glm::vec4 m_tint{ 1.0f };

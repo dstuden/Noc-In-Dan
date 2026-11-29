@@ -4,6 +4,7 @@ project(NocInDan LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # Engine (submodule). -DTOMOS_BUILD_EDITOR=OFF skips the scene editor library.
 add_subdirectory(external/Tomos ${CMAKE_BINARY_DIR}/_tomos)
@@ -71,6 +72,7 @@ add_executable(NocInDan
 	src/prefabs/PrefabCatalog.hh
 	src/prefabs/PrefabBuilder.cc
 	src/prefabs/PrefabBuilder.hh
+	src/physics/Layers.hh
 )
 
 target_link_libraries(NocInDan PRIVATE Tomos)
@@ -82,7 +84,14 @@ endif()
 target_link_libraries(NocInDan PRIVATE tomos_build_flags)
 tomos_enable_ipo(NocInDan)
 
+tomos_compile_shaders(NocInDanShaders
+	SOURCES
+		${CMAKE_CURRENT_SOURCE_DIR}/shaders/nocindan_ground.vert
+		${CMAKE_CURRENT_SOURCE_DIR}/shaders/nocindan_ground.frag
+)
+
 # Stage assets, shaders and engine resources next to the binary.
 tomos_deploy_runtime(NocInDan
 	ASSETS ${CMAKE_CURRENT_SOURCE_DIR}/assets
+	SHADERS NocInDanShaders
 )
