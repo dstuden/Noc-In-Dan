@@ -13,7 +13,7 @@ namespace NocInDan
 {
     void MobScript::onAttach()
     {
-        m_scene       = InGameScene::of( node() );
+        m_scene       = dynamic_cast<InGameScene*>( &scene() );
         m_body        = node().findComponent<Tomos::TRigidBodyComponent>();
         m_rig         = node().findComponent<Tomos::TSpriteRigComponent>();
         m_actionTimer = Tomos::TRandom::global().nextFloat( 0.0f, 1.5f );

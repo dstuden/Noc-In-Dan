@@ -17,15 +17,15 @@ namespace NocInDan
 {
     void WorldScript::onAttach()
     {
-        auto& scene = static_cast<Tomos::TScene&>( node().root() );
-        auto* gpu   = Tomos::TApplication::get().gpu();
+        Tomos::TScene& world = scene();
+        auto*          gpu   = Tomos::TApplication::get().gpu();
 
         m_map = std::make_unique<WorldMap>( WorldGenerator{}.generate( makeDefaultWorldGenConfig( m_seed ) ) );
 
-        Tomos::TSceneNode& geometry = scene.createNode( "WorldGeometry" );
+        Tomos::TSceneNode& geometry = world.createNode( "WorldGeometry" );
         geometry.m_transient        = true;
         node().addChild( &geometry );
-        buildWorldGeometry( scene, *gpu, geometry, *m_map );
+        buildWorldGeometry( world, *gpu, geometry, *m_map );
 
         // Spawns grouped by chunk, so removing one rebuilds a chunk rather than the world.
         const size_t chunks = static_cast<size_t>( m_map->chunkCountX() * m_map->chunkCountY() );
@@ -37,14 +37,14 @@ namespace NocInDan
             m_chunkSpawns[ m_map->chunkIndexAt( s.m_x, s.m_z ) ].push_back( id );
         }
 
-        Tomos::TSceneNode& spawns = scene.createNode( "Spawns" );
+        Tomos::TSceneNode& spawns = world.createNode( "Spawns" );
         spawns.m_transient        = true;
         node().addChild( &spawns );
         m_spawnRoot = spawns.handle();
         m_chunkNodes.assign( chunks, {} );
         for ( size_t c = 0; c < chunks; ++c ) buildChunk( c );
 
-        m_scene = InGameScene::of( node() );
+        m_scene = dynamic_cast<InGameScene*>( &world );
         if ( m_scene != nullptr ) m_scene->m_world = this;
 
         TLOG_INFO() << "[WorldScript] world " << m_map->m_width << "x" << m_map->m_height << " seed=" << m_seed << " spawns=" << m_map->m_spawns.size()
@@ -58,18 +58,18 @@ namespace NocInDan
 
     void WorldScript::buildChunk( size_t p_chunk )
     {
-        auto&              scene = static_cast<Tomos::TScene&>( node().root() );
-        Tomos::TSceneNode* root  = scene.store().getNode( m_spawnRoot );
+        Tomos::TScene&     world = scene();
+        Tomos::TSceneNode* root  = world.store().getNode( m_spawnRoot );
         if ( root == nullptr ) return;
 
-        if ( m_chunkNodes[ p_chunk ] ) scene.store().destroyNode( m_chunkNodes[ p_chunk ] );
+        if ( m_chunkNodes[ p_chunk ] ) world.store().destroyNode( m_chunkNodes[ p_chunk ] );
         m_chunkNodes[ p_chunk ] = {};
         if ( m_chunkSpawns[ p_chunk ].empty() ) return;
 
-        Tomos::TSceneNode& chunk = scene.createNode( "Chunk " + std::to_string( p_chunk ) );
+        Tomos::TSceneNode& chunk = world.createNode( "Chunk " + std::to_string( p_chunk ) );
         root->addChild( &chunk );
         m_chunkNodes[ p_chunk ] = chunk.handle();
-        buildSpawnChunk( scene, *Tomos::TApplication::get().gpu(), chunk, *m_map, m_chunkSpawns[ p_chunk ] );
+        buildSpawnChunk( world, *Tomos::TApplication::get().gpu(), chunk, *m_map, m_chunkSpawns[ p_chunk ] );
     }
 
     void WorldScript::removeSpawn( uint32_t p_id )

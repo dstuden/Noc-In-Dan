@@ -13,21 +13,26 @@
 
 namespace NocInDan
 {
-    PlayerScript::PlayerScript( Tomos::TNodeHandle p_camera ) : m_camera( p_camera ) {}
-
-    void PlayerScript::bindActions()
+    PlayerScript::PlayerScript()
     {
-        if ( m_actionsBound ) return;
-        m_actionsBound = true;
-        m_actions.bindKeyAxis( "MoveX", GLFW_KEY_A, GLFW_KEY_D );
-        m_actions.bindKeyAxis( "MoveZ", GLFW_KEY_S, GLFW_KEY_W );
-        m_actions.bindKey( "CamRotateLeft", GLFW_KEY_Q );
-        m_actions.bindKey( "CamRotateRight", GLFW_KEY_E );
-        m_actions.bindKey( "CamZoomIn", GLFW_KEY_EQUAL );
-        m_actions.bindKey( "CamZoomIn", GLFW_KEY_KP_ADD );
-        m_actions.bindKey( "CamZoomOut", GLFW_KEY_MINUS );
-        m_actions.bindKey( "CamZoomOut", GLFW_KEY_KP_SUBTRACT );
+        m_moveX = m_actions.action( "MoveX" );
+        m_actions.bindKeyAxis( m_moveX, GLFW_KEY_A, GLFW_KEY_D );
+        m_moveZ = m_actions.action( "MoveZ" );
+        m_actions.bindKeyAxis( m_moveZ, GLFW_KEY_S, GLFW_KEY_W );
+        m_rotLeft = m_actions.action( "CamRotateLeft" );
+        m_actions.bindKey( m_rotLeft, GLFW_KEY_Q );
+        m_rotRight = m_actions.action( "CamRotateRight" );
+        m_actions.bindKey( m_rotRight, GLFW_KEY_E );
+        m_zoomIn = m_actions.action( "CamZoomIn" );
+        m_actions.bindKey( m_zoomIn, GLFW_KEY_EQUAL );
+        m_actions.bindKey( m_zoomIn, GLFW_KEY_KP_ADD );
+        m_zoomOut = m_actions.action( "CamZoomOut" );
+        m_actions.bindKey( m_zoomOut, GLFW_KEY_MINUS );
+        m_actions.bindKey( m_zoomOut, GLFW_KEY_KP_SUBTRACT );
+        m_actions.setBlock( &Tomos::TImGuiBackend::ioBlocksGameInput );
     }
+
+    PlayerScript::PlayerScript( Tomos::TNodeHandle p_camera ) : PlayerScript() { m_camera = p_camera; }
 
     Tomos::TSceneNode* PlayerScript::cameraNode()
     {
@@ -41,15 +46,17 @@ namespace NocInDan
 
     void PlayerScript::onAttach()
     {
-        bindActions();
         // saves may hold fewer slots than the default
         m_survival.m_inventory.ensureCapacity( g_kInventorySlots );
 
+        m_scene = dynamic_cast<InGameScene*>( &scene() );
+        if ( m_scene != nullptr ) m_scene->m_player = this;
+    }
+
+    void PlayerScript::onStart()
+    {
         if ( Tomos::TSceneNode* camNode = cameraNode() )
             if ( auto* cam = camNode->findComponent<TiltedCameraComponent>() ) cam->snap( *camNode );
-
-        m_scene = InGameScene::of( node() );
-        if ( m_scene != nullptr ) m_scene->m_player = this;
     }
 
     void PlayerScript::onDetach()
@@ -59,6 +66,8 @@ namespace NocInDan
 
     void PlayerScript::update( float /*p_dt*/ )
     {
+        m_actions.poll( Tomos::TApplication::get().window().getNativeWindow() );
+
         if ( m_body == nullptr ) m_body = node().findComponent<Tomos::TRigidBodyComponent>();
         if ( m_body == nullptr ) return;
         Tomos::TSceneNode*     camNode = cameraNode();
@@ -67,19 +76,16 @@ namespace NocInDan
 
         m_locomotor.setWorldMap( m_scene != nullptr ? m_scene->worldMap() : nullptr );
 
-        GLFWwindow*                  window = Tomos::TApplication::get().window().getNativeWindow();
-        const Tomos::TInput::BlockFn block  = [] { return Tomos::TImGuiBackend::ioBlocksGameInput(); };
-
         if ( cam->m_controllable )
         {
-            if ( m_actions.pressed( "CamRotateLeft", m_rotL, window, block ) ) cam->rotate( +1.0f );
-            if ( m_actions.pressed( "CamRotateRight", m_rotR, window, block ) ) cam->rotate( -1.0f );
-            if ( m_actions.pressed( "CamZoomIn", m_zoomIn, window, block ) ) cam->zoom( +1.0f );
-            if ( m_actions.pressed( "CamZoomOut", m_zoomOut, window, block ) ) cam->zoom( -1.0f );
+            if ( m_actions.pressed( m_rotLeft ) ) cam->rotate( +1.0f );
+            if ( m_actions.pressed( m_rotRight ) ) cam->rotate( -1.0f );
+            if ( m_actions.pressed( m_zoomIn ) ) cam->zoom( +1.0f );
+            if ( m_actions.pressed( m_zoomOut ) ) cam->zoom( -1.0f );
         }
 
-        const float moveX = m_actions.value( "MoveX", window, block );
-        const float moveZ = m_actions.value( "MoveZ", window, block );
+        const float moveX = m_actions.value( m_moveX );
+        const float moveZ = m_actions.value( m_moveZ );
 
         const glm::vec2 wish = cam->groundRight() * moveX + cam->groundForward() * moveZ;
 

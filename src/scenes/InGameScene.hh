@@ -18,9 +18,6 @@ namespace NocInDan
 
         void onSystemsReady() override;
 
-        // Scene p_node is attached to, or null outside an InGameScene.
-        [[nodiscard]] static InGameScene* of( Tomos::TSceneNode& p_node );
-
         [[nodiscard]] const WorldMap*   worldMap() const;
         [[nodiscard]] const Survival*   survival() const;
         [[nodiscard]] const WorldClock* clock() const;

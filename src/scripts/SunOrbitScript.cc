@@ -12,6 +12,12 @@ namespace NocInDan
 {
     void SunOrbitScript::onAttach()
     {
+        m_scene = dynamic_cast<InGameScene*>( &scene() );
+        if ( m_scene != nullptr ) m_scene->m_sun = this;
+    }
+
+    void SunOrbitScript::onStart()
+    {
         m_light = node().findComponent<Tomos::TLightComponent>();
         m_grade = node().findComponent<Tomos::TColorGradeComponent>();
         for ( Tomos::TSceneNode* child : node().getChildren() )
@@ -19,9 +25,6 @@ namespace NocInDan
             auto* light = child->findComponent<Tomos::TLightComponent>();
             if ( light != nullptr && light->m_type == Tomos::TLightType::Ambient ) m_ambient = light;
         }
-
-        m_scene = InGameScene::of( node() );
-        if ( m_scene != nullptr ) m_scene->m_sun = this;
 
         update( 0.0f );  // apply the saved time of day before the first frame
     }

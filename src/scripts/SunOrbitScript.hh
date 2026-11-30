@@ -15,11 +15,11 @@ namespace NocInDan
     class InGameScene;
 
     // Drives the sun (this node's directional light), the child Ambient light and the color grade
-    // from the saved WorldClock. Add it after those components.
     class SunOrbitScript : public Tomos::TScript
     {
     public:
         void onAttach() override;
+        void onStart() override;
         void onDetach() override;
         void update( float p_dt ) override;
 
