@@ -17,11 +17,10 @@ namespace NocInDan
 {
     namespace
     {
-        constexpr int   g_kRegionCandidates       = 24;  // best-candidate samples per region centre
+        constexpr int   g_kRegionCandidates       = 24;
         constexpr int   g_kSpawnAttemptsPerTarget = 30;
-        constexpr float g_kClumpEdge              = 0.1f;  // half-width of the soft grove edge in noise units
+        constexpr float g_kClumpEdge              = 0.1f;
 
-        // The config is authored in code: check it once here instead of guarding every use.
         void validateConfig( const WorldGenConfig& p_config )
         {
             assert( p_config.m_width >= 1 && p_config.m_width <= WorldGenConfig::kMaxMapSize && "map width out of range" );
@@ -41,9 +40,8 @@ namespace NocInDan
             assert( anyLand && "config needs at least one land biome" );
             assert( anySpawn && "config needs a land biome that allows the player spawn" );
         }
-    }  // namespace
+    }
 
-    // Spawns bucketed per map cell (intrusive lists) for min-spacing queries during placement.
     class SpawnGrid
     {
     public:
@@ -147,8 +145,6 @@ namespace NocInDan
         return std::max( 1, static_cast<int>( std::lround( static_cast<double>( p_count ) * scale ) ) );
     }
 
-    // Best-candidate (Mitchell) sampling: of a few random land cells, keep the one farthest from the
-    // centres placed so far. Spreads centres evenly and never fails.
     void WorldGenerator::addRegion( BiomeId p_biome, float p_weight )
     {
         Cell      best     = randomLandCell();
@@ -179,7 +175,6 @@ namespace NocInDan
             totalWeight += def.m_regionWeight;
         }
 
-        // Every land biome once, in random order, then weighted picks up to the region count.
         m_rng.shuffle( land.begin(), land.end() );
         for ( const BiomeDef* def : land ) addRegion( def->m_id, def->m_regionWeight );
 
@@ -197,7 +192,6 @@ namespace NocInDan
         }
     }
 
-    // Weighted Voronoi: each land cell joins the centre with the smallest distance / weight.
     void WorldGenerator::assignBiomes( WorldMap& p_map )
     {
         std::vector<float> invW2( m_regions.size() );
@@ -223,7 +217,6 @@ namespace NocInDan
         }
     }
 
-    // Per biome: rank its cells by value noise and cut the ranking at the ground mix's weight quantiles.
     void WorldGenerator::assignGroundTiles( const WorldGenConfig& p_config, WorldMap& p_map ) const
     {
         const uint32_t baseSeed = Noise::foldSeed( p_config.m_seed, 0x7E44F00Du );
@@ -277,7 +270,6 @@ namespace NocInDan
             const auto& cells = m_cellsByBiome[ static_cast<size_t>( def.m_id ) ];
             candidates.insert( candidates.end(), cells.begin(), cells.end() );
         }
-        // A spawn biome can lose all its cells to stronger neighbours on a tiny island.
         if ( candidates.empty() ) candidates = m_landCells;
 
         const auto& [ sx, sy ] = candidates[ static_cast<size_t>( m_rng.nextInt( 0, static_cast<int>( candidates.size() ) - 1 ) ) ];
@@ -325,7 +317,6 @@ namespace NocInDan
                 const uint32_t clumpSeed = Noise::saltSeed( baseSeed, biomeIdx ) ^ Noise::hashString( entry.m_prefabId );
                 const int      lastCell  = static_cast<int>( eligible.size() ) - 1;
 
-                // rejection sampling keeps the target count under clumping
                 int placed = 0;
                 for ( int a = 0; a < target * g_kSpawnAttemptsPerTarget && placed < target; ++a )
                 {
@@ -350,5 +341,4 @@ namespace NocInDan
             }
         }
     }
-
-}  // namespace NocInDan
+}

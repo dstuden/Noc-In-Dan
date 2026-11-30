@@ -27,7 +27,6 @@ namespace NocInDan
         node().addChild( &geometry );
         buildWorldGeometry( world, *gpu, geometry, *m_map );
 
-        // Spawns grouped by chunk, so removing one rebuilds a chunk rather than the world.
         const size_t chunks = static_cast<size_t>( m_map->chunkCountX() * m_map->chunkCountY() );
         m_chunkSpawns.assign( chunks, {} );
         for ( uint32_t id = 0; id < m_map->m_spawns.size(); ++id )
@@ -84,4 +83,4 @@ namespace NocInDan
         std::erase( m_chunkSpawns[ chunk ], p_id );
         buildChunk( chunk );
     }
-}  // namespace NocInDan
+}

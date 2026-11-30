@@ -4,7 +4,6 @@
 
 namespace NocInDan
 {
-
     enum class BiomeId : uint8_t
     {
         None   = 0,
@@ -18,5 +17,4 @@ namespace NocInDan
     };
 
     constexpr bool isLandBiome( BiomeId p_id ) { return p_id != BiomeId::None && p_id != BiomeId::Ocean && p_id != BiomeId::Count; }
-
-}  // namespace NocInDan
+}

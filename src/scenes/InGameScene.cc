@@ -61,7 +61,6 @@ namespace NocInDan
 
         makeDynamicSphere( player, 0.5f, Layer::g_player, Layer::g_static | Layer::g_dynamic | Layer::g_default );
 
-        // placeholder body
         Tomos::TVkMaterialDesc mat{};
         mat.m_baseColorFactor = glm::vec4( 0.95f, 0.35f, 0.2f, 1.0f );
         mat.m_roughnessFactor = 0.55f;
@@ -82,7 +81,6 @@ namespace NocInDan
 
     void InGameScene::createWorld()
     {
-        // New game: a fresh seed. WorldScript builds everything derived from it on attach.
         const uint64_t seed = Tomos::TRandom::global().nextUInt64( 0, UINT64_MAX );
 
         Tomos::TSceneNode& world = createNode( "World" );
@@ -121,7 +119,7 @@ namespace NocInDan
         col.m_halfHeight = 0.5f;
         configureStaticObstacle( col );
 
-        const Tomos::TVkImage* tex = resources().loadImage( *app.gpu(), std::string{ kSheet }, Tomos::TTexAddr::Clamp, /*p_required=*/false );
+        const Tomos::TVkImage* tex = resources().loadImage( *app.gpu(), std::string{ kSheet }, Tomos::TTexAddr::Clamp, false );
         if ( tex == nullptr ) tex = &app.gpu()->defaultTexture();
 
         auto& sprite                 = fire.emplaceComponent<Tomos::TSpriteComponent>( tex );
@@ -133,7 +131,7 @@ namespace NocInDan
         sprite.m_alphaMode           = Tomos::TSpriteAlphaMode::Cutout;
         sprite.m_shadowMode          = Tomos::TSpriteShadowMode::Contact;
         sprite.m_shadowContactRadius = 0.35f;
-        sprite.m_emissive            = 1.0f;  // flames are their own light source
+        sprite.m_emissive            = 1.0f;
 
         Tomos::TSceneNode& lightNode = createNode( "CampfireLight" );
         fire.addChild( &lightNode );
@@ -240,4 +238,4 @@ namespace NocInDan
 
         sun.addComponent( Tomos::TScriptComponent::make<SunOrbitScript>() );
     }
-}  // namespace NocInDan
+}

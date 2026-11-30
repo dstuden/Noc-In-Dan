@@ -26,7 +26,7 @@ namespace NocInDan
             if ( span <= 0.0f ) return 0.0f;
             return std::clamp( ( p_s.m_currentValue - p_s.m_minValue ) / span, 0.0f, 1.0f );
         }
-    }  // namespace
+    }
 
     UiLayer::UiLayer() : TUiLayer( std::make_unique<Tomos::TCanvasBackend>(), "HUD" ) {}
 
@@ -170,7 +170,7 @@ namespace NocInDan
         p_canvas.text( *m_font, line1, x + ( kSize - line1W ) * 0.5f, y + kSize - 26.0f, 14.0f, ink );
     }
 
-    void UiLayer::onUi( float /*p_dt*/ )
+    void UiLayer::onUi( float  )
     {
         Tomos::TCanvas& canvas = canvasBackend().canvas();
         if ( !canvas.recording() ) return;
@@ -195,4 +195,4 @@ namespace NocInDan
                    "SN" );
         drawInventory( canvas, *survival );
     }
-}  // namespace NocInDan
+}

@@ -29,7 +29,6 @@ namespace NocInDan
         if ( m_map != nullptr )
         {
             const TileMovementRules& rules = m_map->rulesAtPoint( p_pos.x, p_pos.z );
-            // impassable ground has no multiplier: a mover that ends up there can still walk off
             if ( rules.m_passable ) ground = rules.m_speedMultiplier;
         }
         return std::max( 0.0f, m_runSpeed ) * m_speedMods.get() * ground;
@@ -60,5 +59,4 @@ namespace NocInDan
         p_body.m_linearVelocity.x = p_move.m_velocity.x;
         p_body.m_linearVelocity.z = p_move.m_velocity.y;
     }
-
-}  // namespace NocInDan
+}

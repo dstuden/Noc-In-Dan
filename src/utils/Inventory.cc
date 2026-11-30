@@ -2,7 +2,6 @@
 
 namespace NocInDan
 {
-
     Inventory::Inventory( int p_capacity ) : m_slots( static_cast<size_t>( p_capacity > 0 ? p_capacity : 0 ) ) {}
 
     const InventorySlot& Inventory::slot( int p_index ) const { return m_slots[ static_cast<size_t>( p_index ) ]; }
@@ -103,5 +102,4 @@ namespace NocInDan
         }
         return removed;
     }
-
-}  // namespace NocInDan
+}

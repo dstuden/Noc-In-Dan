@@ -46,7 +46,6 @@ namespace NocInDan
 
     void PlayerScript::onAttach()
     {
-        // saves may hold fewer slots than the default
         m_survival.m_inventory.ensureCapacity( g_kInventorySlots );
 
         m_scene = dynamic_cast<InGameScene*>( &scene() );
@@ -64,7 +63,7 @@ namespace NocInDan
         if ( m_scene != nullptr && m_scene->m_player == this ) m_scene->m_player = nullptr;
     }
 
-    void PlayerScript::update( float /*p_dt*/ )
+    void PlayerScript::update( float  )
     {
         m_actions.poll( Tomos::TApplication::get().window().getNativeWindow() );
 
@@ -100,4 +99,4 @@ namespace NocInDan
         if ( Tomos::TSceneNode* camNode = cameraNode() )
             if ( auto* cam = camNode->findComponent<TiltedCameraComponent>() ) cam->follow( *camNode, p_dt );
     }
-}  // namespace NocInDan
+}

@@ -25,7 +25,6 @@ namespace NocInDan
         void onStart() override;
         void onDetach() override;
         void update( float p_dt ) override;
-        // camera follow, after physics interpolation
         void lateUpdate( float p_dt ) override;
 
         Tomos::TNodeHandle m_camera{};
@@ -48,4 +47,4 @@ namespace NocInDan
 
         Tomos::TRigidBodyComponent* m_body = nullptr;
     };
-}  // namespace NocInDan
+}

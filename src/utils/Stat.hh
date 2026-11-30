@@ -14,4 +14,4 @@ namespace NocInDan
         T m_maxValue     = 100;
         T m_currentValue = 100;
     };
-}  // namespace NocInDan
+}

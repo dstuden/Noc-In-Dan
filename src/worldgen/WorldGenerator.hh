@@ -12,7 +12,6 @@ namespace NocInDan
 {
     class SpawnGrid;
 
-    // Seed + config -> WorldMap. Deterministic: the same inputs give the same tiles and spawns.
     class WorldGenerator
     {
     public:
@@ -46,5 +45,4 @@ namespace NocInDan
         std::vector<RegionCenter>                                            m_regions;
         std::array<std::vector<Cell>, static_cast<size_t>( BiomeId::Count )> m_cellsByBiome;
     };
-
-}  // namespace NocInDan
+}

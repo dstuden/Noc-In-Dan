@@ -18,4 +18,4 @@ namespace NocInDan
 
         Inventory m_inventory;
     };
-}  // namespace NocInDan
+}

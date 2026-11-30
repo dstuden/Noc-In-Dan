@@ -12,9 +12,6 @@
 
 namespace NocInDan
 {
-    // World clock: fixed-length days of 16 segments; seasons redistribute day / dusk / night
-    // among those segments and tint the sun.
-
     enum class Season : uint8_t
     {
         Autumn = 0,
@@ -37,7 +34,6 @@ namespace NocInDan
         int m_night = 2;
     };
 
-    // Everything the time of day drives: sun light, ambient fill and color grade.
     struct SunLook
     {
         glm::vec3          m_direction{ 0.0f, -1.0f, 0.0f };
@@ -57,14 +53,13 @@ namespace NocInDan
         static constexpr float g_kSunDistance = 140.0f;
         static constexpr int   g_kSeasonCount = 4;
 
-        // Days per season.
         static constexpr int g_kSeasonLengths[ g_kSeasonCount ] = { 20, 15, 20, 15 };
 
         static constexpr ClockSegs g_kSeasonSegs[ g_kSeasonCount ] = {
-                ClockSegs{ 10, 4, 2 },  // Autumn
-                ClockSegs{ 6, 4, 6 },  // Winter - short day
-                ClockSegs{ 10, 4, 2 },  // Spring
-                ClockSegs{ 12, 3, 1 },  // Summer - long day
+                ClockSegs{ 10, 4, 2 },
+                ClockSegs{ 6, 4, 6 },
+                ClockSegs{ 10, 4, 2 },
+                ClockSegs{ 12, 3, 1 },
         };
 
         [[nodiscard]] static constexpr int seasonLength( Season p_season ) { return g_kSeasonLengths[ static_cast<int>( p_season ) ]; }
@@ -79,8 +74,8 @@ namespace NocInDan
 
         struct SeasonSun
         {
-            float     m_maxElevation;  // radians
-            float     m_noonDeclination;  // radians
+            float     m_maxElevation;
+            float     m_noonDeclination;
             glm::vec3 m_dayColor;
             glm::vec3 m_duskColor;
             float     m_dayIntensity;
@@ -88,10 +83,10 @@ namespace NocInDan
         };
 
         static constexpr SeasonSun g_kSeasonSun[ g_kSeasonCount ] = {
-                { glm::radians( 58.0f ), glm::radians( -14.0f ), { 1.00f, 0.92f, 0.72f }, { 1.00f, 0.42f, 0.16f }, 1.55f, 0.95f },  // Autumn
-                { glm::radians( 42.0f ), glm::radians( -32.0f ), { 0.82f, 0.90f, 1.00f }, { 0.85f, 0.50f, 0.35f }, 1.25f, 0.70f },  // Winter
-                { glm::radians( 62.0f ), glm::radians( 16.0f ), { 0.95f, 0.98f, 0.88f }, { 1.00f, 0.55f, 0.35f }, 1.50f, 0.90f },  // Spring
-                { glm::radians( 78.0f ), glm::radians( 38.0f ), { 1.00f, 0.96f, 0.78f }, { 1.00f, 0.35f, 0.12f }, 1.85f, 1.05f },  // Summer
+                { glm::radians( 58.0f ), glm::radians( -14.0f ), { 1.00f, 0.92f, 0.72f }, { 1.00f, 0.42f, 0.16f }, 1.55f, 0.95f },
+                { glm::radians( 42.0f ), glm::radians( -32.0f ), { 0.82f, 0.90f, 1.00f }, { 0.85f, 0.50f, 0.35f }, 1.25f, 0.70f },
+                { glm::radians( 62.0f ), glm::radians( 16.0f ), { 0.95f, 0.98f, 0.88f }, { 1.00f, 0.55f, 0.35f }, 1.50f, 0.90f },
+                { glm::radians( 78.0f ), glm::radians( 38.0f ), { 1.00f, 0.96f, 0.78f }, { 1.00f, 0.35f, 0.12f }, 1.85f, 1.05f },
         };
 
         [[nodiscard]] static DayPhase phaseAt( float p_timeOfDay, ClockSegs p_segs, float* p_phaseT = nullptr )
@@ -170,7 +165,7 @@ namespace NocInDan
 
             SunLook look;
             look.m_phase      = phase;
-            look.m_castShadow = true;  // always on -> no shadow pop at dawn/dusk
+            look.m_castShadow = true;
 
             if ( phase == DayPhase::Night )
             {
@@ -194,7 +189,7 @@ namespace NocInDan
             {
                 darkness = 1.0f;
             }
-            else  // DayPhase::Day
+            else
             {
                 constexpr float kDawnFadeSeconds = 20.0f;
                 const float dawnFrac = std::clamp( kDawnFadeSeconds / ( g_kDaySeconds * ( static_cast<float>( segs.m_day ) / g_kSegsPerDay ) ), 0.01f, 0.5f );
@@ -212,7 +207,6 @@ namespace NocInDan
             Tomos::TColorGrade m_grade;
         };
 
-        // Per-phase presets: warm day, amber/purple dusk, cold dark night.
         static constexpr Mood g_kDayMood{ { 0.09f, 0.085f, 0.075f },
                                           { 1.0f, 1.05f, 0.9f, { 0.01f, 0.01f, 0.01f }, { 1.0f, 1.0f, 1.0f }, { 1.0f, 0.98f, 0.95f }, 0.2f } };
         static constexpr Mood g_kDuskMood{ { 0.06f, 0.04f, 0.035f },
@@ -220,16 +214,14 @@ namespace NocInDan
         static constexpr Mood g_kNightMood{ { 0.012f, 0.016f, 0.035f },
                                             { 1.3f, 1.15f, 0.55f, { 0.0f, 0.01f, 0.04f }, { 0.95f, 0.97f, 1.05f }, { 0.75f, 0.85f, 1.0f }, 0.65f } };
 
-        // Highlight tint and saturation scale per season.
         static constexpr glm::vec3 g_kSeasonTint[ g_kSeasonCount ] = {
-                { 1.02f, 0.99f, 0.94f },  // Autumn
-                { 0.92f, 0.97f, 1.06f },  // Winter
-                { 0.97f, 1.03f, 0.95f },  // Spring
-                { 1.05f, 1.00f, 0.92f },  // Summer
+                { 1.02f, 0.99f, 0.94f },
+                { 0.92f, 0.97f, 1.06f },
+                { 0.97f, 1.03f, 0.95f },
+                { 1.05f, 1.00f, 0.92f },
         };
         static constexpr float g_kSeasonSaturation[ g_kSeasonCount ] = { 1.0f, 0.85f, 1.0f, 1.05f };
 
-        // Blend Day -> Dusk -> Night on one continuous darkness value.
         static void applyMood( SunLook& p_look, Season p_season, float p_darkness )
         {
             const float d = std::clamp( p_darkness, 0.0f, 1.0f );
@@ -259,4 +251,4 @@ namespace NocInDan
             p_look.m_grade.m_saturation *= g_kSeasonSaturation[ s ];
         }
     };
-}  // namespace NocInDan
+}

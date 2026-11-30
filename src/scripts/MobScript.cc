@@ -48,4 +48,4 @@ namespace NocInDan
 
         if ( m_rig != nullptr ) m_rig->play( move.m_state == MoveState::Running ? "walk" : "idle" );
     }
-}  // namespace NocInDan
+}

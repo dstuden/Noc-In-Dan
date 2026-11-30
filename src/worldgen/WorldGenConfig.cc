@@ -2,7 +2,6 @@
 
 namespace NocInDan
 {
-
     WorldGenConfig makeDefaultWorldGenConfig( uint64_t p_seed )
     {
         WorldGenConfig cfg;
@@ -59,5 +58,4 @@ namespace NocInDan
 
         return cfg;
     }
-
-}  // namespace NocInDan
+}

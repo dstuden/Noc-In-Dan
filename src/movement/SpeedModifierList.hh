@@ -7,8 +7,6 @@
 
 namespace NocInDan
 {
-
-    // A source (item, debuff, buff) may own several keyed entries; result is the product of all.
     class SpeedModifierList
     {
     public:
@@ -56,5 +54,4 @@ namespace NocInDan
 
         std::vector<Entry> m_entries;
     };
-
-}  // namespace NocInDan
+}

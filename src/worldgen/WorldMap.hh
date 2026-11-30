@@ -12,7 +12,6 @@
 
 namespace NocInDan
 {
-
     struct WorldTile
     {
         BiomeId      m_biome  = BiomeId::None;
@@ -26,11 +25,8 @@ namespace NocInDan
         float       m_z = 0.0f;
     };
 
-    // A generated world: the tile grid (centred on the world origin) and the spawn list.
-    // Everything here follows from the seed and the config, so none of it is saved.
     struct WorldMap
     {
-        // Ground meshes and spawn batches are built per chunk of this many cells a side.
         static constexpr int kChunkCells = 16;
 
         uint64_t   m_seed   = 0;
@@ -38,8 +34,7 @@ namespace NocInDan
         int        m_height = 0;
         WorldUnits m_cellSize{ 8.0f };
 
-        std::vector<WorldTile> m_tiles;  // row-major: index = y * width + x
-        // Index = spawn id: stable for a given seed and config, so saves can name removed spawns.
+        std::vector<WorldTile> m_tiles;
         std::vector<WorldSpawn> m_spawns;
 
         int m_playerSpawnX = 0;
@@ -53,7 +48,6 @@ namespace NocInDan
         float cellWorldX( int p_x ) const { return ( static_cast<float>( p_x ) + 0.5f - 0.5f * static_cast<float>( m_width ) ) * m_cellSize.value; }
         float cellWorldZ( int p_y ) const { return ( static_cast<float>( p_y ) + 0.5f - 0.5f * static_cast<float>( m_height ) ) * m_cellSize.value; }
 
-        // inverse of cellWorldX/Z; may be out of range
         void worldToCellUnclamped( float p_x, float p_z, int& p_cx, int& p_cy ) const
         {
             const float s = m_cellSize.value;
@@ -64,7 +58,6 @@ namespace NocInDan
         float worldWidth() const { return ( m_width * m_cellSize ).value; }
         float worldDepth() const { return ( m_height * m_cellSize ).value; }
 
-        // Off-map cells are impassable.
         const TileMovementRules& rulesAt( int p_x, int p_y ) const
         {
             return movementRules( inBounds( p_x, p_y ) ? tile( p_x, p_y ).m_ground : GroundTileId::None );
@@ -84,7 +77,6 @@ namespace NocInDan
         int                  chunkCountX() const { return chunkCount( m_width ); }
         int                  chunkCountY() const { return chunkCount( m_height ); }
 
-        // Chunk index (y * chunkCountX + x) holding world point (p_x, p_z), clamped to the map.
         size_t chunkIndexAt( float p_x, float p_z ) const
         {
             int cx = 0;
@@ -95,5 +87,4 @@ namespace NocInDan
             return static_cast<size_t>( chunkY * chunkCountX() + chunkX );
         }
     };
-
-}  // namespace NocInDan
+}

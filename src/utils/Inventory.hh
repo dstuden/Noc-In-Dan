@@ -7,7 +7,6 @@
 
 namespace NocInDan
 {
-
     struct InventorySlot
     {
         size_t m_itemId{};
@@ -42,5 +41,4 @@ namespace NocInDan
 
         std::vector<InventorySlot> m_slots;
     };
-
-}  // namespace NocInDan
+}

@@ -22,7 +22,6 @@ namespace NocInDan
         [[nodiscard]] const Survival*   survival() const;
         [[nodiscard]] const WorldClock* clock() const;
 
-        // Set by the scripts themselves on attach/detach, so they stay right across a load.
         PlayerScript*   m_player = nullptr;
         SunOrbitScript* m_sun    = nullptr;
         WorldScript*    m_world  = nullptr;
@@ -34,4 +33,4 @@ namespace NocInDan
         void createCampfire();
         void spawnMobs();
     };
-}  // namespace NocInDan
+}

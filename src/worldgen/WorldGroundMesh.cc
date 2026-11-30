@@ -13,7 +13,6 @@ namespace NocInDan
     {
         constexpr glm::vec3 g_kUp{ 0.0f, 1.0f, 0.0f };
 
-        // Corner-grid bounds of a chunk: cells [x0, x1) x [y0, y1), vertices [x0, x1] x [y0, y1].
         CellRect chunkCells( const WorldMap& p_world, int p_chunkX, int p_chunkY )
         {
             return { p_chunkX * WorldMap::kChunkCells, p_chunkY * WorldMap::kChunkCells, std::min( ( p_chunkX + 1 ) * WorldMap::kChunkCells, p_world.m_width ),
@@ -39,7 +38,7 @@ namespace NocInDan
             }
             return Tomos::TGltfLoader::uploadMesh( p_mesh, p_gpu );
         }
-    }  // namespace
+    }
 
     std::vector<std::byte> buildGroundShaderData( const WorldMap& p_world, std::span<const GroundLayerGpu> p_layers )
     {
@@ -112,5 +111,4 @@ namespace NocInDan
         if ( mesh.m_indices32.empty() ) return nullptr;
         return upload( p_gpu, mesh );
     }
-
-}  // namespace NocInDan
+}

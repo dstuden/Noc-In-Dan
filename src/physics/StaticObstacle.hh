@@ -9,7 +9,6 @@
 
 namespace NocInDan
 {
-
     inline void configureStaticObstacle( Tomos::TColliderComponent& p_col )
     {
         p_col.m_layer = Layer::g_static;
@@ -40,5 +39,4 @@ namespace NocInDan
         col.m_layer  = p_layer;
         col.m_mask   = p_mask;
     }
-
-}  // namespace NocInDan
+}

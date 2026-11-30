@@ -2,7 +2,6 @@
 
 namespace NocInDan
 {
-
     void ItemRegistry::registerItem( Item p_item )
     {
         const size_t id = p_item.m_id;
@@ -30,5 +29,4 @@ namespace NocInDan
         }();
         return reg;
     }
-
-}  // namespace NocInDan
+}

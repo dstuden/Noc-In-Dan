@@ -13,7 +13,6 @@ namespace NocInDan
         Season m_season      = Season::Autumn;
         int    m_dayInSeason = 0;
 
-        // derived each tick; not saved
         TOMOS_ANN( Tomos::Reflect::Skip{} ) DayPhase m_phase = DayPhase::Day;
     };
-}  // namespace NocInDan
+}

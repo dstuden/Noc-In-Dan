@@ -8,13 +8,12 @@ namespace Tomos
 {
     class TLightComponent;
     class TColorGradeComponent;
-}  // namespace Tomos
+}
 
 namespace NocInDan
 {
     class InGameScene;
 
-    // Drives the sun (this node's directional light), the child Ambient light and the color grade
     class SunOrbitScript : public Tomos::TScript
     {
     public:
@@ -31,4 +30,4 @@ namespace NocInDan
         Tomos::TLightComponent*      m_ambient = nullptr;
         Tomos::TColorGradeComponent* m_grade   = nullptr;
     };
-}  // namespace NocInDan
+}

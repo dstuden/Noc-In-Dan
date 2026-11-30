@@ -26,7 +26,6 @@ namespace NocInDan
         constexpr float       g_kSlabHeight      = 0.5f;
         constexpr float       g_kWallHeight      = 4.0f;
 
-        // as one asset and attached under p_parent.
         void buildGroundMeshes( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, Tomos::TSceneNode& p_parent, const WorldMap& p_map )
         {
             auto asset    = std::make_unique<Tomos::TGpuAsset>();
@@ -40,7 +39,7 @@ namespace NocInDan
             std::vector<Piece> pieces;
 
             auto loadAlbedo = [ & ]( const GroundTileDef& p_def ) -> const Tomos::TVkImage*
-            { return p_scene.resources().loadImage( p_gpu, p_def.m_albedoPath, Tomos::TTexAddr::Repeat, /*p_required=*/false ); };
+            { return p_scene.resources().loadImage( p_gpu, p_def.m_albedoPath, Tomos::TTexAddr::Repeat, false ); };
             auto addMaterial = [ & ]( const Tomos::TVkMaterialDesc& p_desc )
             {
                 asset->m_materials.push_back( p_gpu.createMaterial( p_desc ) );
@@ -64,7 +63,6 @@ namespace NocInDan
                 pieces.push_back( { "ocean", addMaterial( desc ) } );
             }
 
-            // Layer table indexed by GroundTileId; the shader blends between land layers per cell.
             std::array<GroundLayerGpu, g_kMaxGroundLayers> layers{};
             static_assert( static_cast<size_t>( GroundTileId::Count ) <= g_kMaxGroundLayers );
             for ( const GroundTileDef& def : builtinGroundTiles() )
@@ -98,7 +96,7 @@ namespace NocInDan
 
             p_gpu.endUploadBatch();
 
-            const Tomos::TGpuAsset* registered = Tomos::TApplication::get().assetSystem().registerAsset( asset, &p_gpu, /*p_replace=*/true );
+            const Tomos::TGpuAsset* registered = Tomos::TApplication::get().assetSystem().registerAsset( asset, &p_gpu, true );
             if ( registered == nullptr )
             {
                 TLOG_ERROR() << "[WorldGeometry] failed to register ground meshes";
@@ -109,12 +107,11 @@ namespace NocInDan
             {
                 Tomos::TSceneNode& patch = p_scene.createNode( pieces[ i ].m_nodeName );
                 p_parent.addChild( &patch );
-                // flat ground receives shadows but casts none
                 patch.emplaceComponent<Tomos::TMeshComponent>( registered->mesh( static_cast<uint32_t>( i ) ), registered->material( pieces[ i ].m_material ),
-                                                               /*p_castShadow=*/false );
+                                                               false );
             }
         }
-    }  // namespace
+    }
 
     void buildWorldGeometry( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, Tomos::TSceneNode& p_parent, const WorldMap& p_map )
     {
@@ -126,7 +123,6 @@ namespace NocInDan
         p_parent.addChild( &meshes );
         buildGroundMeshes( p_scene, p_gpu, meshes, p_map );
 
-        // Invisible walls along impassable edges: solid, sliding coastlines.
         Tomos::TSceneNode& walls = p_scene.createNode( "CoastWalls" );
         p_parent.addChild( &walls );
         for ( const WallBox& box : buildCoastWalls( p_map ) )
@@ -136,5 +132,4 @@ namespace NocInDan
             makeStaticBox( wall, { box.m_center.x, 0.5f * g_kWallHeight, box.m_center.y }, { box.m_size.x, g_kWallHeight, box.m_size.y } );
         }
     }
-
-}  // namespace NocInDan
+}

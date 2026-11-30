@@ -24,11 +24,10 @@ namespace NocInDan
         const Tomos::TVkImage* resolveTexture( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, const std::string& p_path )
         {
             if ( p_path.empty() ) return &p_gpu.defaultTexture();
-            const Tomos::TVkImage* img = p_scene.resources().loadImage( p_gpu, p_path, Tomos::TTexAddr::Clamp, /*p_required=*/false );
+            const Tomos::TVkImage* img = p_scene.resources().loadImage( p_gpu, p_path, Tomos::TTexAddr::Clamp, false );
             return img == nullptr || img == &p_gpu.missingTexture() ? &p_gpu.defaultTexture() : img;
         }
 
-        // Upright cutout card standing on its node/instance position.
         void applyStyle( Tomos::TSpriteComponent& p_sprite, const PrefabDef& p_def )
         {
             p_sprite.m_size                = p_def.m_size;
@@ -47,7 +46,7 @@ namespace NocInDan
             if ( def == nullptr && s_warned.insert( p_id ).second ) TLOG_WARN() << "[PrefabBuilder] unknown prefab '" << p_id << "'";
             return def;
         }
-    }  // namespace
+    }
 
     void buildSpawnChunk( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, Tomos::TSceneNode& p_parent, const WorldMap& p_map, std::span<const uint32_t> p_ids )
     {
@@ -91,5 +90,4 @@ namespace NocInDan
             batch.setPositions( std::move( positions ) );
         }
     }
-
-}  // namespace NocInDan
+}

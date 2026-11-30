@@ -14,7 +14,7 @@ namespace NocInDan
                     if ( ( dx != 0 || dy != 0 ) && p_w.passableAt( p_x + dx, p_y + dy ) ) return true;
             return false;
         }
-    }  // namespace
+    }
 
     std::vector<WallBox> buildCoastWalls( const WorldMap& p_world )
     {
@@ -31,7 +31,6 @@ namespace NocInDan
                                { static_cast<float>( r.m_x1 - r.m_x0 + 1 ) * s, static_cast<float>( r.m_y1 - r.m_y0 + 1 ) * s } } );
         }
 
-        // Map border, only on sides where land reaches the grid edge (no ocean margin there).
         auto edgeHasLand = [ & ]( bool p_horizontal, int p_fixed )
         {
             const int n = p_horizontal ? w : h;
@@ -47,5 +46,4 @@ namespace NocInDan
         if ( edgeHasLand( false, w - 1 ) ) walls.push_back( { { 0.5f * ( mapW + s ), 0.0f }, { s, mapD } } );
         return walls;
     }
-
-}  // namespace NocInDan
+}

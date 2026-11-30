@@ -6,7 +6,6 @@
 
 namespace NocInDan
 {
-
     struct Item
     {
         size_t      m_id{};
@@ -29,5 +28,4 @@ namespace NocInDan
     };
 
     ItemRegistry& defaultItems();
-
-}  // namespace NocInDan
+}

@@ -6,7 +6,6 @@
 
 namespace NocInDan
 {
-
     struct Cells
     {
         int count = 0;
@@ -42,5 +41,4 @@ namespace NocInDan
     {
         return chebyshevCells( p_x, p_y, p_spawnX, p_spawnY ) <= p_radius;
     }
-
-}  // namespace NocInDan
+}
