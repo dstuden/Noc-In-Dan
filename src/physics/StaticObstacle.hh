@@ -2,9 +2,9 @@
 
 #include <glm/glm.hpp>
 
+#include "Layers.hh"
 #include "Tomos/core/scene/TSceneNode.hh"
 #include "Tomos/systems/physics/TColliderComponent.hh"
-#include "Tomos/systems/physics/TPhysicsLayers.hh"
 #include "Tomos/systems/physics/TRigidBodyComponent.hh"
 
 namespace NocInDan
@@ -12,8 +12,8 @@ namespace NocInDan
 
     inline void configureStaticObstacle( Tomos::TColliderComponent& p_col )
     {
-        p_col.m_layer = Tomos::TPhysicsLayer::g_static;
-        p_col.m_mask  = Tomos::TPhysicsLayer::g_player | Tomos::TPhysicsLayer::g_dynamic;
+        p_col.m_layer = Layer::g_static;
+        p_col.m_mask  = Layer::g_player | Layer::g_dynamic;
     }
 
     inline void makeStaticBox( Tomos::TSceneNode& p_node, const glm::vec3& p_center, const glm::vec3& p_size )
