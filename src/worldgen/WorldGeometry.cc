@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../physics/StaticObstacle.hh"
+#include "../physics/Bodies.hh"
 #include "CoastWalls.hh"
 #include "GroundTileDef.hh"
 #include "Tomos/core/app/TApplication.hh"

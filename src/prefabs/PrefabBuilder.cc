@@ -5,7 +5,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "../physics/StaticObstacle.hh"
+#include "../physics/Bodies.hh"
 #include "PrefabCatalog.hh"
 #include "Tomos/core/scene/TScene.hh"
 #include "Tomos/core/scene/TSceneNode.hh"
@@ -14,7 +14,6 @@
 #include "Tomos/gpu/TSpriteAlphaMode.hh"
 #include "Tomos/gpu/vulkan/TVkGpu.hh"
 #include "Tomos/systems/blob/TBlobShadowComponent.hh"
-#include "Tomos/systems/physics/TColliderComponent.hh"
 #include "Tomos/systems/sprite/TSpriteInstancesComponent.hh"
 #include "Tomos/util/logger/TLogger.hh"
 
@@ -79,11 +78,7 @@ namespace NocInDan
             applyStyle( sprite, *def );
             sprite.m_static = true;
 
-            auto& col        = node.emplaceComponent<Tomos::TColliderComponent>();
-            col.m_shape      = Tomos::TColliderShape::Cylinder;
-            col.m_radius     = def->m_colliderRadius;
-            col.m_halfHeight = def->m_colliderHalfHeight;
-            configureStaticObstacle( col );
+            makeStaticCylinder( node, def->m_colliderRadius, def->m_colliderHalfHeight );
             addBlobShadow( node, *def );
         }
 

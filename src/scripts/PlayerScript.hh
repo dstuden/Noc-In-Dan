@@ -1,6 +1,5 @@
 #pragma once
 
-#include "../movement/LocomotorController.hh"
 #include "../survival/Survival.hh"
 #include "Tomos/core/input/TActionMap.hh"
 #include "Tomos/systems/script/TScript.hh"
@@ -34,8 +33,7 @@ namespace NocInDan
     private:
         [[nodiscard]] Tomos::TSceneNode* cameraNode();
 
-        InGameScene*        m_scene = nullptr;
-        LocomotorController m_locomotor;
+        InGameScene* m_scene = nullptr;
 
         Tomos::TActionMap m_actions;
         Tomos::TActionId  m_moveX{};

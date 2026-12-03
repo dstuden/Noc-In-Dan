@@ -1,6 +1,7 @@
 #pragma once
 
-#include "../movement/LocomotorController.hh"
+#include <glm/glm.hpp>
+
 #include "Tomos/systems/script/TScript.hh"
 
 namespace Tomos
@@ -24,10 +25,9 @@ namespace NocInDan
     private:
         void pickNextAction();
 
-        InGameScene*        m_scene = nullptr;
-        LocomotorController m_locomotor;
-        glm::vec2           m_wish{ 0.0f };
-        float               m_actionTimer = 0.0f;
+        InGameScene* m_scene = nullptr;
+        glm::vec2    m_wish{ 0.0f };
+        float        m_actionTimer = 0.0f;
 
         Tomos::TRigidBodyComponent* m_body = nullptr;
         Tomos::TSpriteRigComponent* m_rig  = nullptr;

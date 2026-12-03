@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 
 #include "../components/TiltedCameraComponent.hh"
+#include "../movement/Locomotion.hh"
 #include "../scenes/InGameScene.hh"
 #include "Tomos/core/app/TApplication.hh"
 #include "Tomos/core/scene/TSceneNode.hh"
@@ -73,8 +74,6 @@ namespace NocInDan
         TiltedCameraComponent* cam     = camNode != nullptr ? camNode->findComponent<TiltedCameraComponent>() : nullptr;
         if ( cam == nullptr ) return;
 
-        m_locomotor.setWorldMap( m_scene != nullptr ? m_scene->worldMap() : nullptr );
-
         if ( cam->m_controllable )
         {
             if ( m_actions.pressed( m_rotLeft ) ) cam->rotate( +1.0f );
@@ -83,15 +82,8 @@ namespace NocInDan
             if ( m_actions.pressed( m_zoomOut ) ) cam->zoom( -1.0f );
         }
 
-        const float moveX = m_actions.value( m_moveX );
-        const float moveZ = m_actions.value( m_moveZ );
-
-        const glm::vec2 wish = cam->groundRight() * moveX + cam->groundForward() * moveZ;
-
-        m_locomotor.m_runSpeed = m_moveSpeed;
-        const glm::vec3  pos   = glm::vec3( node().worldMatrix()[ 3 ] );
-        const MoveResult move  = m_locomotor.update( pos, wish );
-        applyMove( *m_body, move );
+        const glm::vec2 wish = cam->groundRight() * m_actions.value( m_moveX ) + cam->groundForward() * m_actions.value( m_moveZ );
+        walk( *m_body, glm::vec3( node().worldMatrix()[ 3 ] ), m_scene != nullptr ? m_scene->worldMap() : nullptr, wish, m_moveSpeed );
     }
 
     void PlayerScript::lateUpdate( float p_dt )

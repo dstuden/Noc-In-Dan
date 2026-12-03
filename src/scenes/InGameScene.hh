@@ -27,10 +27,6 @@ namespace NocInDan
         WorldScript*    m_world  = nullptr;
 
     private:
-        void createPlayer();
         void createWorld();
-        void createLight();
-        void createCampfire();
-        void spawnMobs();
     };
 }

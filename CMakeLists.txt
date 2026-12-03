@@ -35,6 +35,8 @@ add_executable(NocInDan
 	src/intro/Intro.hh
 	src/scenes/InGameScene.cc
 	src/scenes/InGameScene.hh
+	src/entities/Entities.cc
+	src/entities/Entities.hh
 	src/components/TiltedCameraComponent.cc
 	src/components/TiltedCameraComponent.hh
 	src/scripts/SunOrbitScript.cc
@@ -64,15 +66,15 @@ add_executable(NocInDan
 	src/worldgen/WorldMap.hh
 	src/worldgen/WorldGeometry.cc
 	src/worldgen/WorldGeometry.hh
-	src/movement/SpeedModifierList.hh
-	src/movement/LocomotorController.cc
-	src/movement/LocomotorController.hh
+	src/movement/Locomotion.cc
+	src/movement/Locomotion.hh
 	src/prefabs/PrefabDef.hh
 	src/prefabs/PrefabCatalog.cc
 	src/prefabs/PrefabCatalog.hh
 	src/prefabs/PrefabBuilder.cc
 	src/prefabs/PrefabBuilder.hh
 	src/physics/Layers.hh
+	src/physics/Bodies.hh
 )
 
 target_link_libraries(NocInDan PRIVATE Tomos)

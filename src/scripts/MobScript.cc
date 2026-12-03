@@ -3,6 +3,7 @@
 #include <cmath>
 #include <glm/gtc/constants.hpp>
 
+#include "../movement/Locomotion.hh"
 #include "../scenes/InGameScene.hh"
 #include "Tomos/core/scene/TSceneNode.hh"
 #include "Tomos/systems/physics/TRigidBodyComponent.hh"
@@ -39,13 +40,7 @@ namespace NocInDan
         m_actionTimer -= p_dt;
         if ( m_actionTimer <= 0.0f ) pickNextAction();
 
-        m_locomotor.setWorldMap( m_scene != nullptr ? m_scene->worldMap() : nullptr );
-        m_locomotor.m_runSpeed = m_walkSpeed;
-
-        const glm::vec3  pos  = glm::vec3( node().worldMatrix()[ 3 ] );
-        const MoveResult move = m_locomotor.update( pos, m_wish );
-        applyMove( *m_body, move );
-
-        if ( m_rig != nullptr ) m_rig->play( move.m_state == MoveState::Running ? "walk" : "idle" );
+        walk( *m_body, glm::vec3( node().worldMatrix()[ 3 ] ), m_scene != nullptr ? m_scene->worldMap() : nullptr, m_wish, m_walkSpeed );
+        if ( m_rig != nullptr ) m_rig->play( glm::dot( m_wish, m_wish ) > 0.0f ? "walk" : "idle" );
     }
 }
