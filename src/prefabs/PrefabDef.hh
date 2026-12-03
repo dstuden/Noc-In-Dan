@@ -20,7 +20,8 @@ namespace NocInDan
         float m_colliderRadius     = 0.35f;
         float m_colliderHalfHeight = 1.0f;
 
-        Tomos::TSpriteShadowMode m_shadow              = Tomos::TSpriteShadowMode::Upright;
-        float                    m_contactShadowRadius = 0.25f;
+        Tomos::TSpriteShadowMode m_shadow             = Tomos::TSpriteShadowMode::Upright;
+        float                    m_sunShadowMinLength = 0.0f;
+        float                    m_blobRadius         = 0.0f;
     };
 }

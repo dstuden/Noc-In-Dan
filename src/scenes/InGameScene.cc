@@ -21,6 +21,7 @@
 #include "Tomos/gpu/vulkan/TVkGpu.hh"
 #include "Tomos/gpu/vulkan/TVkMaterial.hh"
 #include "Tomos/systems/asset/TAssetSystem.hh"
+#include "Tomos/systems/blob/TBlobShadowComponent.hh"
 #include "Tomos/systems/light/TLightComponent.hh"
 #include "Tomos/systems/mesh/TMeshComponent.hh"
 #include "Tomos/systems/mesh/TMeshPrimitives.hh"
@@ -34,6 +35,16 @@
 
 namespace NocInDan
 {
+    namespace
+    {
+        void addBlobShadow( Tomos::TSceneNode& p_node, float p_radius, float p_height )
+        {
+            auto& blob    = p_node.emplaceComponent<Tomos::TBlobShadowComponent>();
+            blob.m_radius = p_radius;
+            blob.m_offset = { 0.0f, -p_height, 0.0f };
+        }
+    }
+
     InGameScene::InGameScene() : Tomos::TScene( "InGame" ) {}
 
     const WorldMap* InGameScene::worldMap() const { return m_world != nullptr ? m_world->map() : nullptr; }
@@ -67,6 +78,7 @@ namespace NocInDan
         mat.m_emissionFactor  = glm::vec3( 0.95f, 0.35f, 0.2f ) * 0.08f;
         if ( const Tomos::TGpuAsset* box = Tomos::TMeshPrimitives::boxAsset( *app.gpu(), app.assetSystem(), "NocInDan.Player", mat ) )
             player.emplaceComponent<Tomos::TMeshComponent>( box->mesh( 0 ), box->material( 0 ) );
+        addBlobShadow( player, 0.75f, 0.5f );
 
         Tomos::TSceneNode& camera = createNode( "Camera" );
         addChild( &camera );
@@ -129,13 +141,13 @@ namespace NocInDan
         sprite.m_flipbook            = { .m_columns = kSheetFrames, .m_frameCount = kSheetFrames, .m_fps = 9.0f };
         sprite.m_mode                = Tomos::TBillboardMode::Cylindrical;
         sprite.m_alphaMode           = Tomos::TSpriteAlphaMode::Cutout;
-        sprite.m_shadowMode          = Tomos::TSpriteShadowMode::Contact;
-        sprite.m_shadowContactRadius = 0.35f;
+        sprite.m_shadowMode          = Tomos::TSpriteShadowMode::None;
         sprite.m_emissive            = 1.0f;
+        fire.emplaceComponent<Tomos::TBlobShadowComponent>().m_radius = 0.5f;
 
         Tomos::TSceneNode& lightNode = createNode( "CampfireLight" );
         fire.addChild( &lightNode );
-        lightNode.m_transform.setTranslation( { 0.0f, 1.2f, 0.0f } );
+        lightNode.m_transform.setTranslation( { 0.0f, 1.7f, 0.0f } );
         auto& light        = lightNode.emplaceComponent<Tomos::TLightComponent>();
         light.m_type       = Tomos::TLightType::Point;
         light.m_color      = { 1.0f, 0.75f, 0.45f };
@@ -199,6 +211,7 @@ namespace NocInDan
             mat.m_roughnessFactor = 0.4f;
             if ( const Tomos::TGpuAsset* sphere = Tomos::TMeshPrimitives::sphereAsset( *app.gpu(), app.assetSystem(), kBallAsset, mat ) )
                 ball.emplaceComponent<Tomos::TMeshComponent>( sphere->mesh( 0 ), sphere->material( 0 ) );
+            addBlobShadow( ball, 0.6f, kBallRadius );
         }
     }
 
@@ -221,6 +234,7 @@ namespace NocInDan
             makeDynamicSphere( mob, kRadius, Layer::g_dynamic, Layer::g_static | Layer::g_player | Layer::g_dynamic | Layer::g_default );
 
             mob.emplaceComponent<Tomos::TSpriteRigComponent>().m_rigPath = kRig;
+            addBlobShadow( mob, 0.45f, kRadius );
             mob.addComponent( Tomos::TScriptComponent::make<MobScript>() );
         }
     }

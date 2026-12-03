@@ -13,6 +13,7 @@
 #include "Tomos/gpu/TGpuEnums.hh"
 #include "Tomos/gpu/TSpriteAlphaMode.hh"
 #include "Tomos/gpu/vulkan/TVkGpu.hh"
+#include "Tomos/systems/blob/TBlobShadowComponent.hh"
 #include "Tomos/systems/physics/TColliderComponent.hh"
 #include "Tomos/systems/sprite/TSpriteInstancesComponent.hh"
 #include "Tomos/util/logger/TLogger.hh"
@@ -30,13 +31,18 @@ namespace NocInDan
 
         void applyStyle( Tomos::TSpriteComponent& p_sprite, const PrefabDef& p_def )
         {
-            p_sprite.m_size                = p_def.m_size;
-            p_sprite.m_color               = p_def.m_color;
-            p_sprite.m_pivot               = { 0.5f, 0.0f };
-            p_sprite.m_mode                = Tomos::TBillboardMode::Cylindrical;
-            p_sprite.m_alphaMode           = Tomos::TSpriteAlphaMode::Cutout;
-            p_sprite.m_shadowMode          = p_def.m_shadow;
-            p_sprite.m_shadowContactRadius = p_def.m_contactShadowRadius;
+            p_sprite.m_size               = p_def.m_size;
+            p_sprite.m_color              = p_def.m_color;
+            p_sprite.m_pivot              = { 0.5f, 0.0f };
+            p_sprite.m_mode               = Tomos::TBillboardMode::Cylindrical;
+            p_sprite.m_alphaMode          = Tomos::TSpriteAlphaMode::Cutout;
+            p_sprite.m_shadowMode         = p_def.m_shadow;
+            p_sprite.m_sunShadowMinLength = p_def.m_sunShadowMinLength;
+        }
+
+        void addBlobShadow( Tomos::TSceneNode& p_node, const PrefabDef& p_def )
+        {
+            if ( p_def.m_blobRadius > 0.0f ) p_node.emplaceComponent<Tomos::TBlobShadowComponent>().m_radius = p_def.m_blobRadius;
         }
 
         const PrefabDef* findPrefab( const std::string& p_id )
@@ -78,6 +84,7 @@ namespace NocInDan
             col.m_radius     = def->m_colliderRadius;
             col.m_halfHeight = def->m_colliderHalfHeight;
             configureStaticObstacle( col );
+            addBlobShadow( node, *def );
         }
 
         for ( auto& [ def, positions ] : decoration )
@@ -88,6 +95,7 @@ namespace NocInDan
             auto& batch = node.emplaceComponent<Tomos::TSpriteInstancesComponent>( resolveTexture( p_scene, p_gpu, def->m_texturePath ) );
             applyStyle( batch, *def );
             batch.setPositions( std::move( positions ) );
+            addBlobShadow( node, *def );
         }
     }
 }

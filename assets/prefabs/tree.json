@@ -5,6 +5,7 @@
   "hasCollider": true,
   "colliderRadius": 0.4,
   "shadow": "upright",
-  "contactShadowRadius": 0.25,
+  "blobRadius": 0.8,
+  "sunShadowMinLength": 1.25,
   "colliderHalfHeight": 1.0
 }
