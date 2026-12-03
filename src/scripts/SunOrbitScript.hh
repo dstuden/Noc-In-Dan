@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../utils/GameCalendar.hh"
-#include "../utils/WorldClock.hh"
+#include "../time/GameCalendar.hh"
+#include "../time/WorldClock.hh"
 #include "Tomos/systems/script/TScript.hh"
 
 namespace Tomos

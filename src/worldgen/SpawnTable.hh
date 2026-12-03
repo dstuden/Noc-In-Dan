@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../utils/Biome.hh"
+#include "Biome.hh"
 #include "GroundTileId.hh"
 #include "SpatialUnits.hh"
 

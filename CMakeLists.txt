@@ -13,14 +13,14 @@ add_executable(NocInDan
 	src/main.cc
 	src/App.cc
 	src/App.hh
-	src/utils/Item.cc
-	src/utils/Item.hh
-	src/utils/Inventory.cc
-	src/utils/Inventory.hh
-	src/utils/Stat.hh
-	src/utils/GameCalendar.hh
-	src/utils/Survival.hh
-	src/utils/WorldClock.hh
+	src/survival/Item.cc
+	src/survival/Item.hh
+	src/survival/Inventory.cc
+	src/survival/Inventory.hh
+	src/survival/Stat.hh
+	src/time/GameCalendar.hh
+	src/survival/Survival.hh
+	src/time/WorldClock.hh
 	src/scripts/PlayerScript.cc
 	src/scripts/PlayerScript.hh
 	src/scripts/MobScript.cc
@@ -43,7 +43,7 @@ add_executable(NocInDan
 	src/scripts/CampfireScript.hh
 	src/RegisterGameTypes.cc
 	src/RegisterGameTypes.hh
-	src/utils/Biome.hh
+	src/worldgen/Biome.hh
 	src/worldgen/WorldGenConfig.cc
 	src/worldgen/WorldGenConfig.hh
 	src/worldgen/SpatialUnits.hh

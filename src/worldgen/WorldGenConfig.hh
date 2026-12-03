@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "../utils/Biome.hh"
+#include "Biome.hh"
 #include "IslandMask.hh"
 #include "SpatialUnits.hh"
 #include "SpawnTable.hh"

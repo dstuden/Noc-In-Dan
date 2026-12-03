@@ -4,10 +4,10 @@
 #include <cstdio>
 
 #include "../scenes/InGameScene.hh"
-#include "../utils/GameCalendar.hh"
-#include "../utils/Item.hh"
-#include "../utils/Survival.hh"
-#include "../utils/WorldClock.hh"
+#include "../time/GameCalendar.hh"
+#include "../survival/Item.hh"
+#include "../survival/Survival.hh"
+#include "../time/WorldClock.hh"
 #include "Tomos/core/app/TApplication.hh"
 #include "Tomos/core/layers/TSceneLayer.hh"
 #include "Tomos/util/image/TImageLoad.hh"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../movement/LocomotorController.hh"
-#include "../utils/Survival.hh"
+#include "../survival/Survival.hh"
 #include "Tomos/core/input/TActionMap.hh"
 #include "Tomos/systems/script/TScript.hh"
 #include "Tomos/util/memory/THandle.hh"
