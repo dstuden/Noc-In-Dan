@@ -10,8 +10,6 @@
 
 namespace NocInDan
 {
-    class SpawnGrid;
-
     class WorldGenerator
     {
     public:
@@ -34,7 +32,7 @@ namespace NocInDan
         void assignBiomes( WorldMap& p_map );
         void assignGroundTiles( const WorldGenConfig& p_config, WorldMap& p_map ) const;
         void placePlayerSpawn( const WorldGenConfig& p_config, WorldMap& p_map );
-        void placeFromTables( const WorldGenConfig& p_config, WorldMap& p_map, SpawnGrid& p_grid, SpawnPass p_pass, int p_cap );
+        void placeSpawns( const WorldGenConfig& p_config, WorldMap& p_map );
 
         [[nodiscard]] const Cell& randomLandCell();
         [[nodiscard]] int         scaleByLandArea( int p_count ) const;

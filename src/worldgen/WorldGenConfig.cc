@@ -20,9 +20,9 @@ namespace NocInDan
                                     .m_density     = 1.5f,
                                     .m_clumpFreq   = 0.25f,
                                     .m_clumpCutoff = 0.45f,
-                                    .m_minSpacing  = WorldUnits{ 1.5f } },
+                                    .m_minSpacing  = 1.5f },
 
-                                  { .m_prefabId = "tree", .m_density = 0.3f, .m_clumpFreq = 0.20f, .m_clumpCutoff = 0.65f, .m_minSpacing = WorldUnits{ 2.5f } },
+                                  { .m_prefabId = "tree", .m_density = 0.3f, .m_clumpFreq = 0.20f, .m_clumpCutoff = 0.65f, .m_minSpacing = 2.5f },
                           },
                   .m_groundMix = { { GroundTileId::Grass, 0.8f }, { GroundTileId::Rocky, 0.2f } } },
                 { .m_id               = BiomeId::Forest,
@@ -34,9 +34,9 @@ namespace NocInDan
                                     .m_density     = 0.25f,
                                     .m_clumpFreq   = 0.30f,
                                     .m_clumpCutoff = 0.50f,
-                                    .m_minSpacing  = WorldUnits{ 1.5f } },
+                                    .m_minSpacing  = 1.5f },
 
-                                  { .m_prefabId = "tree", .m_density = 1.3f, .m_clumpFreq = 0.15f, .m_clumpCutoff = 0.45f, .m_minSpacing = WorldUnits{ 3.5f } },
+                                  { .m_prefabId = "tree", .m_density = 1.3f, .m_clumpFreq = 0.15f, .m_clumpCutoff = 0.45f, .m_minSpacing = 3.5f },
                           },
                   .m_groundMix = { { GroundTileId::Forest, 0.75f }, { GroundTileId::Grass, 0.25f } } },
                 { .m_id               = BiomeId::Swamp,

@@ -19,8 +19,6 @@ namespace NocInDan
     public:
         void registerItem( Item p_item );
 
-        bool has( size_t p_id ) const;
-
         const Item* get( size_t p_id ) const;
 
     private:

@@ -26,16 +26,8 @@ namespace NocInDan
         const InventorySlot& slot( int p_index ) const;
         InventorySlot&       slot( int p_index );
 
-        bool setSlot( int p_index, size_t p_itemId, int p_amount );
-        void clearSlot( int p_index );
-
         int findFirstEmpty() const;
-        int findFirstOf( size_t p_itemId ) const;
-
-        int totalAmount( size_t p_itemId ) const;
-
         int add( size_t p_itemId, int p_amount );
-        int remove( size_t p_itemId, int p_amount );
 
         void ensureCapacity( int p_capacity );
 

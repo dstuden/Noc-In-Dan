@@ -48,7 +48,6 @@ add_executable(NocInDan
 	src/worldgen/Biome.hh
 	src/worldgen/WorldGenConfig.cc
 	src/worldgen/WorldGenConfig.hh
-	src/worldgen/SpatialUnits.hh
 	src/worldgen/SpawnTable.hh
 	src/worldgen/WorldGenerator.cc
 	src/worldgen/WorldGenerator.hh

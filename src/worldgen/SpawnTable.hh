@@ -6,29 +6,18 @@
 
 #include "Biome.hh"
 #include "GroundTileId.hh"
-#include "SpatialUnits.hh"
 
 namespace NocInDan
 {
-    enum class SpawnPass : uint8_t
-    {
-        SetPiece = 0,
-        Resource = 1,
-        Valuable = 2,
-        Threat   = 3,
-        Count
-    };
-
     struct SpawnEntry
     {
         std::string m_prefabId;
-        SpawnPass   m_pass = SpawnPass::Resource;
 
         float m_density = 0.0f;
         float m_clumpFreq   = 0.0f;
         float m_clumpCutoff = 0.5f;
 
-        WorldUnits m_minSpacing{ 2.0f };
+        float m_minSpacing = 2.0f;
 
         bool m_avoidPlayerSpawn = true;
         bool m_requireInterior  = true;

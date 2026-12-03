@@ -5,7 +5,6 @@
 
 #include "Biome.hh"
 #include "IslandMask.hh"
-#include "SpatialUnits.hh"
 #include "SpawnTable.hh"
 
 namespace NocInDan
@@ -19,17 +18,15 @@ namespace NocInDan
 
         int        m_width  = 128;
         int        m_height = 128;
-        WorldUnits m_cellSize{ 8.0f };
+        float m_cellSize = 8.0f;
 
         IslandMaskParams m_island{};
 
         int m_regionCount = 8;
 
-        Cells m_playerClearRadius{ 0 };
+        int m_playerClearRadius = 0;
 
-        int m_maxResources = 6000;
-        int m_maxValuables = 200;
-        int m_maxThreats   = 200;
+        int m_maxSpawns = 6000;
 
         std::vector<BiomeDef> m_biomes;
     };

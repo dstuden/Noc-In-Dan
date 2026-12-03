@@ -8,7 +8,6 @@
 
 #include "Biome.hh"
 #include "GroundTileId.hh"
-#include "SpatialUnits.hh"
 
 namespace NocInDan
 {
@@ -32,7 +31,7 @@ namespace NocInDan
         uint64_t   m_seed   = 0;
         int        m_width  = 0;
         int        m_height = 0;
-        WorldUnits m_cellSize{ 8.0f };
+        float      m_cellSize = 8.0f;
 
         std::vector<WorldTile> m_tiles;
         std::vector<WorldSpawn> m_spawns;
@@ -45,18 +44,18 @@ namespace NocInDan
         const WorldTile& tile( int p_x, int p_y ) const { return m_tiles[ cellIndex( p_x, p_y ) ]; }
         bool             inBounds( int p_x, int p_y ) const { return p_x >= 0 && p_y >= 0 && p_x < m_width && p_y < m_height; }
 
-        float cellWorldX( int p_x ) const { return ( static_cast<float>( p_x ) + 0.5f - 0.5f * static_cast<float>( m_width ) ) * m_cellSize.value; }
-        float cellWorldZ( int p_y ) const { return ( static_cast<float>( p_y ) + 0.5f - 0.5f * static_cast<float>( m_height ) ) * m_cellSize.value; }
+        float cellWorldX( int p_x ) const { return ( static_cast<float>( p_x ) + 0.5f - 0.5f * static_cast<float>( m_width ) ) * m_cellSize; }
+        float cellWorldZ( int p_y ) const { return ( static_cast<float>( p_y ) + 0.5f - 0.5f * static_cast<float>( m_height ) ) * m_cellSize; }
 
         void worldToCellUnclamped( float p_x, float p_z, int& p_cx, int& p_cy ) const
         {
-            const float s = m_cellSize.value;
+            const float s = m_cellSize;
             p_cx          = static_cast<int>( std::floor( p_x / s + 0.5f * static_cast<float>( m_width ) ) );
             p_cy          = static_cast<int>( std::floor( p_z / s + 0.5f * static_cast<float>( m_height ) ) );
         }
 
-        float worldWidth() const { return ( m_width * m_cellSize ).value; }
-        float worldDepth() const { return ( m_height * m_cellSize ).value; }
+        float worldWidth() const { return static_cast<float>( m_width ) * m_cellSize; }
+        float worldDepth() const { return static_cast<float>( m_height ) * m_cellSize; }
 
         const TileMovementRules& rulesAt( int p_x, int p_y ) const
         {

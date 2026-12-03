@@ -8,8 +8,6 @@ namespace NocInDan
         m_items.insert_or_assign( id, std::move( p_item ) );
     }
 
-    bool ItemRegistry::has( size_t p_id ) const { return m_items.contains( p_id ); }
-
     const Item* ItemRegistry::get( size_t p_id ) const
     {
         const auto it = m_items.find( p_id );

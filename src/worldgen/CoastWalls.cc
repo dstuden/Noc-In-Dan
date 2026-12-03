@@ -22,7 +22,7 @@ namespace NocInDan
 
         const int   w = p_world.m_width;
         const int   h = p_world.m_height;
-        const float s = p_world.m_cellSize.value;
+        const float s = p_world.m_cellSize;
 
         for ( const CellRect& r : mergeCellRects( w, h, [ & ]( int p_x, int p_y ) { return isWallCell( p_world, p_x, p_y ); } ) )
         {

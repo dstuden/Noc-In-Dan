@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <limits>
@@ -20,6 +21,18 @@ namespace NocInDan
         constexpr int   g_kRegionCandidates       = 24;
         constexpr int   g_kSpawnAttemptsPerTarget = 30;
         constexpr float g_kClumpEdge              = 0.1f;
+
+        int cellDistSq( int p_ax, int p_ay, int p_bx, int p_by )
+        {
+            const int dx = p_ax - p_bx;
+            const int dy = p_ay - p_by;
+            return dx * dx + dy * dy;
+        }
+
+        bool withinPlayerClear( int p_x, int p_y, int p_spawnX, int p_spawnY, int p_radius )
+        {
+            return std::max( std::abs( p_x - p_spawnX ), std::abs( p_y - p_spawnY ) ) <= p_radius;
+        }
 
         void validateConfig( const WorldGenConfig& p_config )
         {
@@ -47,10 +60,10 @@ namespace NocInDan
     public:
         explicit SpawnGrid( WorldMap& p_map ) : m_map( p_map ), m_head( p_map.m_tiles.size(), -1 ) {}
 
-        bool tooClose( float p_x, float p_z, WorldUnits p_spacing ) const
+        bool tooClose( float p_x, float p_z, float p_spacing ) const
         {
-            const float spacing   = std::max( 0.0f, p_spacing.value );
-            const int   rings     = static_cast<int>( std::ceil( spacing / m_map.m_cellSize.value ) );
+            const float spacing   = std::max( 0.0f, p_spacing );
+            const int   rings     = static_cast<int>( std::ceil( spacing / m_map.m_cellSize ) );
             const auto [ cx, cy ] = cellOf( p_x, p_z );
             for ( int y = cy - rings; y <= cy + rings; ++y )
             {
@@ -113,10 +126,7 @@ namespace NocInDan
         assignGroundTiles( p_config, map );
         placePlayerSpawn( p_config, map );
 
-        SpawnGrid grid( map );
-        placeFromTables( p_config, map, grid, SpawnPass::Resource, p_config.m_maxResources );
-        placeFromTables( p_config, map, grid, SpawnPass::Valuable, p_config.m_maxValuables );
-        placeFromTables( p_config, map, grid, SpawnPass::Threat, p_config.m_maxThreats );
+        placeSpawns( p_config, map );
         return map;
     }
 
@@ -284,11 +294,12 @@ namespace NocInDan
                p_map.tile( p_x, p_y + 1 ).m_biome == p_biome && p_map.tile( p_x, p_y - 1 ).m_biome == p_biome;
     }
 
-    void WorldGenerator::placeFromTables( const WorldGenConfig& p_config, WorldMap& p_map, SpawnGrid& p_grid, SpawnPass p_pass, int p_cap )
+    void WorldGenerator::placeSpawns( const WorldGenConfig& p_config, WorldMap& p_map )
     {
-        int remaining = scaleByLandArea( p_cap );
+        SpawnGrid grid( p_map );
+        int       remaining = scaleByLandArea( p_config.m_maxSpawns );
 
-        const float    cellSize = p_map.m_cellSize.value;
+        const float    cellSize = p_map.m_cellSize;
         const uint32_t baseSeed = Noise::foldSeed( p_config.m_seed, 0xC1A3F5EDu );
 
         std::vector<Cell> eligible;
@@ -301,7 +312,7 @@ namespace NocInDan
             for ( const SpawnEntry& entry : def.m_spawns )
             {
                 if ( remaining <= 0 ) return;
-                if ( entry.m_pass != p_pass || entry.m_prefabId.empty() || entry.m_density <= 0.0f ) continue;
+                if ( entry.m_prefabId.empty() || entry.m_density <= 0.0f ) continue;
 
                 eligible.clear();
                 for ( const auto& [ x, y ] : biomeCells )
@@ -330,9 +341,9 @@ namespace NocInDan
                         const float n = Noise::valueNoise2( px * f, pz * f, clumpSeed );
                         if ( !m_rng.nextBool( glm::smoothstep( entry.m_clumpCutoff - g_kClumpEdge, entry.m_clumpCutoff + g_kClumpEdge, n ) ) ) continue;
                     }
-                    if ( p_grid.tooClose( px, pz, entry.m_minSpacing ) ) continue;
+                    if ( grid.tooClose( px, pz, entry.m_minSpacing ) ) continue;
 
-                    p_grid.add( { entry.m_prefabId, px, pz } );
+                    grid.add( { entry.m_prefabId, px, pz } );
                     ++placed;
                 }
 

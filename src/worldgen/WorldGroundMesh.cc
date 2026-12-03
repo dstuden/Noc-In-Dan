@@ -63,7 +63,7 @@ namespace NocInDan
     {
         const CellRect r    = chunkCells( p_world, p_chunkX, p_chunkY );
         const int      cols = r.m_x1 - r.m_x0 + 1;
-        const float    half = p_world.m_cellSize.value * 0.5f;
+        const float    half = p_world.m_cellSize * 0.5f;
 
         Tomos::TCpuMeshData mesh;
         for ( int j = r.m_y0; j <= r.m_y1; ++j )
@@ -93,7 +93,7 @@ namespace NocInDan
 
     std::unique_ptr<Tomos::TVkMesh> makeOceanMesh( Tomos::TVkGpu& p_gpu, const WorldMap& p_world )
     {
-        const float         half = p_world.m_cellSize.value * 0.5f;
+        const float         half = p_world.m_cellSize * 0.5f;
         Tomos::TCpuMeshData mesh;
         for ( const CellRect& r : mergeCellRects( p_world.m_width, p_world.m_height, [ & ]( int p_x, int p_y ) { return !isLandCell( p_world, p_x, p_y ); } ) )
         {

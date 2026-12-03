@@ -2,11 +2,9 @@
 
 #include <cstdint>
 #include <memory>
-#include <vector>
 
 #include "../worldgen/WorldMap.hh"
 #include "Tomos/systems/script/TScript.hh"
-#include "Tomos/util/memory/THandle.hh"
 
 namespace NocInDan
 {
@@ -23,18 +21,10 @@ namespace NocInDan
 
         [[nodiscard]] const WorldMap* map() const { return m_map.get(); }
 
-        void removeSpawn( uint32_t p_id );
-
-        uint64_t              m_seed = 0;
-        std::vector<uint32_t> m_removedSpawns;
+        uint64_t m_seed = 0;
 
     private:
-        void buildChunk( size_t p_chunk );
-
-        InGameScene*                       m_scene = nullptr;
-        std::unique_ptr<WorldMap>          m_map;
-        std::vector<std::vector<uint32_t>> m_chunkSpawns;
-        std::vector<Tomos::TNodeHandle>    m_chunkNodes;
-        Tomos::TNodeHandle                 m_spawnRoot{};
+        InGameScene*              m_scene = nullptr;
+        std::unique_ptr<WorldMap> m_map;
     };
 }
