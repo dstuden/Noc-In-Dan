@@ -39,6 +39,8 @@ namespace NocInDan
 
     float MobScript::radius() const { return m_def != nullptr ? m_def->m_radius : 0.5f; }
 
+    std::string_view MobScript::name() const { return m_def != nullptr ? std::string_view( m_def->m_name ) : std::string_view( m_mob ); }
+
     glm::vec3 MobScript::top() const { return node().worldPosition() + glm::vec3( 0.0f, radius() * g_kTopPerRadius, 0.0f ); }
 
     void MobScript::pickNextAction()

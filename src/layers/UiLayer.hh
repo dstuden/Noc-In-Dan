@@ -48,8 +48,8 @@ namespace NocInDan
 
     struct SlotTip
     {
-        const InventorySlot* m_slot = nullptr;
-        std::string_view     m_verb;
+        std::string_view m_name;
+        std::string_view m_verb;
         glm::vec2            m_at{ 0.0f };
     };
 
@@ -95,6 +95,7 @@ namespace NocInDan
         void drawCrafting( Tomos::TCanvas& p_canvas, PlayerScript& p_player );
         void drawWorldMarks( Tomos::TCanvas& p_canvas, InGameScene& p_game, float p_dt );
         void drawPlacement( Tomos::TCanvas& p_canvas, PlayerScript& p_player );
+        void hoverWorld( InGameScene& p_game, PlayerScript& p_player );
         void drawTip( Tomos::TCanvas& p_canvas );
         void slotWidget( Tomos::TCanvas& p_canvas, float p_x, float p_y, float p_size, const SlotRef& p_ref, const glm::vec4& p_bg );
         void finishDrag( Tomos::TCanvas& p_canvas, PlayerScript& p_player, ChestScript* p_chest );

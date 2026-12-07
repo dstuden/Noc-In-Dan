@@ -42,6 +42,7 @@ namespace NocInDan
         [[nodiscard]] bool      dead() const { return m_health.empty(); }
         [[nodiscard]] float     radius() const;
         [[nodiscard]] glm::vec3 top() const;
+        [[nodiscard]] std::string_view name() const;
 
         std::string m_mob;
         Stat<float> m_health;

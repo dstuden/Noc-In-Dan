@@ -51,9 +51,11 @@ namespace NocInDan
         constexpr float g_kHeadHeight     = 2.0f;
         constexpr float g_kDeathBanner    = 3.0f;
         constexpr float g_kFireWarmth     = 4.5f;
-        constexpr float g_kFireLight      = 7.0f;
+        constexpr float g_kFireLight      = 11.0f;
         constexpr float g_kTorchIntensity = 2.5f;
         constexpr float g_kChestReach     = 2.0f;
+        constexpr float g_kSeekRange      = 6.0f;
+        constexpr float g_kSpotReach      = 0.3f;
         constexpr float g_kChestLeave     = 2.8f;
         constexpr float g_kPlaceClear     = 1.2f;
         constexpr float g_kPlaceFootprint = 0.6f;
@@ -77,9 +79,9 @@ namespace NocInDan
         m_actions.bindKey( m_zoomOut, GLFW_KEY_MINUS );
         m_actions.bindKey( m_zoomOut, GLFW_KEY_KP_SUBTRACT );
         m_interact = m_actions.action( "Interact" );
-        m_actions.bindKey( m_interact, GLFW_KEY_F );
+        m_actions.bindKey( m_interact, GLFW_KEY_SPACE );
         m_attackKey = m_actions.action( "Attack" );
-        m_actions.bindKey( m_attackKey, GLFW_KEY_SPACE );
+        m_actions.bindKey( m_attackKey, GLFW_KEY_F );
         m_actions.setBlock( &Tomos::TImGuiBackend::ioBlocksGameInput );
     }
 
@@ -135,7 +137,7 @@ namespace NocInDan
         if ( m_scene != nullptr )
         {
             survive( p_dt, pos );
-            interact( pos );
+            wish = interact( pos, wish );
             wish = fight( p_dt, pos, wish );
         }
 
@@ -203,16 +205,71 @@ namespace NocInDan
         if ( m_survival.dead() ) respawn();
     }
 
-    void PlayerScript::interact( const glm::vec3& p_pos )
+    glm::vec2 PlayerScript::interact( const glm::vec3& p_pos, glm::vec2 p_input )
     {
         ChestScript*& open = m_scene->m_openChest;
         if ( open != nullptr && glm::distance( flat( open->node().worldPosition() ), flat( p_pos ) ) > g_kChestLeave ) open = nullptr;
-        if ( !m_actions.pressed( m_interact ) ) return;
 
-        if ( PickupScript* pickup = m_scene->nearestPickup( p_pos, m_reach ) )
-            pickup->collect( m_survival.m_inventory );
-        else if ( ChestScript* chest = m_scene->nearestChest( p_pos, g_kChestReach ) )
-            open = open == chest ? nullptr : chest;
+        if ( !std::ranges::contains( m_scene->m_pickups, m_pickGoal ) || m_pickGoal->m_amount <= 0 ) m_pickGoal = nullptr;
+        if ( !std::ranges::contains( m_scene->m_chests, m_chestGoal ) ) m_chestGoal = nullptr;
+        const bool moving = glm::dot( p_input, p_input ) > 0.0f;
+        if ( moving || m_actions.released( m_interact ) )
+        {
+            m_pickGoal  = nullptr;
+            m_chestGoal = nullptr;
+        }
+        if ( moving )
+        {
+            m_spot.reset();
+            return p_input;
+        }
+
+        const auto away = [ & ]( const Tomos::TSceneNode& p_node ) { return flat( p_node.worldPosition() - p_pos ); };
+        if ( m_actions.down( m_interact ) && m_pickGoal == nullptr && m_chestGoal == nullptr )
+        {
+            m_spot.reset();
+            m_pickGoal = m_scene->nearestPickup( p_pos, g_kSeekRange );
+            if ( ChestScript* chest = m_actions.pressed( m_interact ) ? m_scene->nearestChest( p_pos, g_kSeekRange ) : nullptr;
+                 chest != nullptr && ( m_pickGoal == nullptr || glm::length( away( chest->node() ) ) < glm::length( away( m_pickGoal->node() ) ) ) )
+            {
+                m_pickGoal  = nullptr;
+                m_chestGoal = chest;
+            }
+        }
+        if ( m_pickGoal == nullptr && m_chestGoal == nullptr )
+        {
+            if ( !m_spot ) return p_input;
+            const glm::vec2 to = *m_spot - flat( p_pos );
+            if ( glm::length( to ) > g_kSpotReach ) return glm::normalize( to );
+            m_spot.reset();
+            return p_input;
+        }
+
+        const glm::vec2 to = away( m_pickGoal != nullptr ? m_pickGoal->node() : m_chestGoal->node() );
+        if ( glm::length( to ) > ( m_pickGoal != nullptr ? m_reach : g_kChestReach ) ) return glm::normalize( to );
+
+        if ( m_pickGoal != nullptr )
+            m_pickGoal->collect( m_survival.m_inventory );
+        else
+            open = open == m_chestGoal ? nullptr : m_chestGoal;
+        m_pickGoal  = nullptr;
+        m_chestGoal = nullptr;
+        return glm::vec2( 0.0f );
+    }
+
+    void PlayerScript::seek( PickupScript* p_pickup, ChestScript* p_chest, MobScript* p_mob )
+    {
+        m_pickGoal  = p_pickup;
+        m_chestGoal = p_chest;
+        m_target    = p_mob;
+        m_chase     = p_mob != nullptr;
+        m_spot.reset();
+    }
+
+    void PlayerScript::walkTo( const glm::vec3& p_spot )
+    {
+        seek( nullptr, nullptr, nullptr );
+        m_spot = flat( p_spot );
     }
 
     bool PlayerScript::canPlace( const glm::vec3& p_at ) const
@@ -245,9 +302,10 @@ namespace NocInDan
         if ( m_action.tick( p_dt, g_kAttack ) ) strike( p_pos );
 
         const bool moving = glm::dot( p_input, p_input ) > 0.0f;
+        m_chase           = m_chase && !moving && m_target != nullptr;
         if ( moving && m_action.m_phase == ActionPhase::Recover ) m_action.cancel();
         if ( m_action.busy() ) return glm::vec2( 0.0f );
-        if ( !m_actions.down( m_attackKey ) )
+        if ( !m_actions.down( m_attackKey ) && !m_chase )
         {
             m_target = nullptr;
             return p_input;
@@ -268,6 +326,7 @@ namespace NocInDan
 
         if ( !m_action.canAttack() ) return glm::vec2( 0.0f );
         m_action.attack( g_kAttack );
+        m_chase = false;
         if ( m_rig != nullptr )
         {
             m_rig->m_heading = dir;
@@ -299,7 +358,7 @@ namespace NocInDan
         m_survival.revive();
         m_dark        = 0.0f;
         m_deathBanner = g_kDeathBanner;
-        m_target      = nullptr;
+        seek( nullptr, nullptr, nullptr );
         m_action.cancel();
         m_body->stop();
         m_body->teleportTo( m_scene->spawnPoint() + g_kCharacterLift );

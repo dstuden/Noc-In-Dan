@@ -19,6 +19,7 @@ namespace NocInDan
     struct MobDef
     {
         std::string m_id;
+        std::string m_name;
         std::string m_rig;
 
         float     m_radius     = 0.4f;

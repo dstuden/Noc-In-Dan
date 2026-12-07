@@ -2,6 +2,7 @@
 
 #include <array>
 #include <glm/glm.hpp>
+#include <optional>
 #include <string>
 
 #include "../combat/Attack.hh"
@@ -19,7 +20,9 @@ namespace Tomos
 }  // namespace Tomos
 namespace NocInDan
 {
+    class ChestScript;
     class MobScript;
+    class PickupScript;
 
     inline constexpr float g_kDarkKill     = 3.0f;
     inline constexpr float g_kPlayerRadius = 0.5f;
@@ -42,6 +45,8 @@ namespace NocInDan
         void hurt( float p_amount );
         bool place( int p_slot, const glm::vec3& p_at );
         void drop( InventorySlot& p_slot );
+        void seek( PickupScript* p_pickup, ChestScript* p_chest, MobScript* p_mob );
+        void walkTo( const glm::vec3& p_spot );
 
         [[nodiscard]] bool               canPlace( const glm::vec3& p_at ) const;
         [[nodiscard]] Tomos::TSceneNode* cameraNode();
@@ -55,7 +60,7 @@ namespace NocInDan
 
     private:
         void      survive( float p_dt, const glm::vec3& p_pos );
-        void      interact( const glm::vec3& p_pos );
+        glm::vec2 interact( const glm::vec3& p_pos, glm::vec2 p_input );
         glm::vec2 fight( float p_dt, const glm::vec3& p_pos, glm::vec2 p_input );
         void      strike( const glm::vec3& p_pos );
         void      respawn();
@@ -71,10 +76,14 @@ namespace NocInDan
         Tomos::TActionId  m_interact{};
         Tomos::TActionId  m_attackKey{};
 
-        float      m_flash = 0.0f;
-        float      m_time  = 0.0f;
-        Action     m_action;
-        MobScript* m_target = nullptr;
+        float         m_flash = 0.0f;
+        float         m_time  = 0.0f;
+        Action        m_action;
+        MobScript*    m_target    = nullptr;
+        PickupScript* m_pickGoal  = nullptr;
+        ChestScript*  m_chestGoal = nullptr;
+        bool          m_chase     = false;
+        std::optional<glm::vec2> m_spot;
 
         Tomos::TRigidBodyComponent* m_body      = nullptr;
         Tomos::TSpriteRigComponent* m_rig       = nullptr;

@@ -8,6 +8,7 @@
 #include <glm/gtc/constants.hpp>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 
 #include "../components/TiltedCameraComponent.hh"
@@ -16,6 +17,7 @@
 #include "../scenes/InGameScene.hh"
 #include "../scripts/ChestScript.hh"
 #include "../scripts/MobScript.hh"
+#include "../scripts/PickupScript.hh"
 #include "../scripts/PlayerScript.hh"
 #include "../survival/Survival.hh"
 #include "../time/GameCalendar.hh"
@@ -56,6 +58,8 @@ namespace NocInDan
         constexpr float g_kDragStart = 6.0f;
         constexpr float g_kHitLife   = 0.9f;
         constexpr float g_kHitRise   = 1.2f;
+        constexpr float g_kPickPx    = 36.0f;
+        constexpr float g_kPickRise  = 1.0f;
 
         template<typename... Args>
         std::string_view frameText( std::format_string<const Args&...> p_fmt, const Args&... p_args )
@@ -284,7 +288,7 @@ namespace NocInDan
         if ( slot.isEmpty() ) return;
         if ( hot )
         {
-            m_tip = { &slot, verbFor( p_ref ), { p_x + p_size * 0.5f, p_y } };
+            if ( const ItemDef* def = slot.def() ) m_tip = { def->m_name, verbFor( p_ref ), { p_x + p_size * 0.5f, p_y } };
             if ( m_click )
             {
                 m_drag    = p_ref;
@@ -306,11 +310,8 @@ namespace NocInDan
 
     void UiLayer::drawTip( Tomos::TCanvas& p_canvas )
     {
-        if ( m_tip.m_slot == nullptr || m_grab == Grab::Dragging || m_font == nullptr ) return;
-        const ItemDef* def = m_tip.m_slot->def();
-        if ( def == nullptr ) return;
-
-        const std::string_view text = m_tip.m_verb.empty() ? std::string_view( def->m_name ) : frameText( "{}  -  {}", def->m_name, m_tip.m_verb );
+        if ( m_tip.m_name.empty() || m_grab == Grab::Dragging || m_font == nullptr ) return;
+        const std::string_view text = m_tip.m_verb.empty() ? m_tip.m_name : frameText( "{}  -  {}", m_tip.m_name, m_tip.m_verb );
         const float            size = px( 22.0f );
         const float            w    = m_font->measure( text, size ) + px( 24.0f );
         const float            h    = size + px( 16.0f );
@@ -629,6 +630,50 @@ namespace NocInDan
         if ( ok && m_click && p_player.place( *m_placing, snap ) ) m_click = false;
     }
 
+    void UiLayer::hoverWorld( InGameScene& p_game, PlayerScript& p_player )
+    {
+        if ( m_overUi || m_placing || m_grab != Grab::None ) return;
+        float      best = px( g_kPickPx );
+        const auto near = [ & ]( const glm::vec3& p_foot, const glm::vec3& p_top )
+        {
+            const std::optional<glm::vec2> a = toScreen( p_foot );
+            const std::optional<glm::vec2> b = toScreen( p_top );
+            if ( !a || !b ) return false;
+            const glm::vec2 ab = *b - *a;
+            const float     t  = std::clamp( glm::dot( m_mouse - *a, ab ) / std::max( glm::dot( ab, ab ), 1e-6f ), 0.0f, 1.0f );
+            const float     d  = glm::distance( m_mouse, *a + ab * t );
+            if ( d >= best ) return false;
+            best = d;
+            return true;
+        };
+        const auto rise = []( const Tomos::TSceneNode& p_node ) { return p_node.worldPosition() + glm::vec3( 0.0f, g_kPickRise, 0.0f ); };
+
+        PickupScript* pickup = nullptr;
+        ChestScript*  chest  = nullptr;
+        MobScript*    mob    = nullptr;
+        for ( PickupScript* s : p_game.m_pickups )
+            if ( s->m_amount > 0 && near( s->node().worldPosition(), rise( s->node() ) ) ) pickup = s;
+        for ( ChestScript* s : p_game.m_chests )
+            if ( near( s->node().worldPosition(), rise( s->node() ) ) ) std::tie( pickup, chest ) = std::tuple( nullptr, s );
+        for ( MobScript* s : p_game.m_mobs )
+            if ( !s->dead() && near( s->node().worldPosition(), s->top() ) ) std::tie( pickup, chest, mob ) = std::tuple( nullptr, nullptr, s );
+
+        const ItemDef* item = pickup != nullptr ? items().find( pickup->m_item ) : nullptr;
+        if ( item != nullptr )
+            m_tip = { item->m_name, "Pick up", m_mouse };
+        else if ( chest != nullptr )
+            m_tip = { "Chest", p_game.m_openChest == chest ? "Close" : "Open", m_mouse };
+        else if ( mob != nullptr )
+            m_tip = { mob->name(), "Attack", m_mouse };
+
+        if ( !m_click ) return;
+        m_click = false;
+        if ( pickup != nullptr || chest != nullptr || mob != nullptr )
+            p_player.seek( pickup, chest, mob );
+        else if ( const std::optional<glm::vec3> ground = mouseGround() )
+            p_player.walkTo( *ground );
+    }
+
     void UiLayer::onUi( float p_dt )
     {
         Tomos::TCanvas& canvas = canvasBackend().canvas();
@@ -658,6 +703,7 @@ namespace NocInDan
             if ( chest != nullptr ) drawChest( canvas, *chest );
             drawInventory( canvas, *player );
             drawPlacement( canvas, *player );
+            hoverWorld( *game, *player );
             drawTip( canvas );
             finishDrag( canvas, *player, chest );
         }
