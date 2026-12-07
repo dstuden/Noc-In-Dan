@@ -15,7 +15,7 @@ namespace NocInDan
         glm::vec2 m_size{ 0.0f };
     };
 
-    // Wall boxes over impassable cells touching land (8-neighbourhood), plus map-edge borders.
+    // Wall boxes along the drawn shoreline (shore() in nocindan_ground.frag), plus map-edge borders.
     [[nodiscard]] std::vector<WallBox> buildCoastWalls( const WorldMap& p_world );
 
 }  // namespace NocInDan

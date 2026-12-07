@@ -8,7 +8,7 @@ namespace NocInDan
     class App : public Tomos::TApplication
     {
     public:
-        App();
+        explicit App( float p_quitAfter = 0.0f );
     };
 
 }  // namespace NocInDan

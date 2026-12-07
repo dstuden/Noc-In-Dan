@@ -1,0 +1,14 @@
+{
+  "axe":            { "tab": "tools",  "ingredients": [ { "item": "twigs", "amount": 1 }, { "item": "flint", "amount": 1 } ] },
+  "pickaxe":        { "tab": "tools",  "ingredients": [ { "item": "twigs", "amount": 2 }, { "item": "flint", "amount": 2 } ] },
+  "bronze_axe":     { "tab": "tools",  "ingredients": [ { "item": "twigs", "amount": 4 }, { "item": "gold_nuggets", "amount": 2 } ] },
+  "bronze_pickaxe": { "tab": "tools",  "ingredients": [ { "item": "twigs", "amount": 4 }, { "item": "gold_nuggets", "amount": 2 } ] },
+  "sword":          { "tab": "fight",  "ingredients": [ { "item": "twigs", "amount": 2 }, { "item": "rope", "amount": 1 }, { "item": "flint", "amount": 1 } ] },
+  "bronze_sword":   { "tab": "fight",  "ingredients": [ { "item": "twigs", "amount": 2 }, { "item": "rope", "amount": 1 }, { "item": "gold_nuggets", "amount": 3 } ] },
+  "board_armor":    { "tab": "fight",  "ingredients": [ { "item": "boards", "amount": 2 }, { "item": "rope", "amount": 2 } ] },
+  "fur_cap":        { "tab": "dress",  "ingredients": [ { "item": "pelt", "amount": 2 }, { "item": "rope", "amount": 1 } ] },
+  "torch":          { "tab": "light",  "ingredients": [ { "item": "twigs", "amount": 2 }, { "item": "flint", "amount": 1 } ] },
+  "campfire":       { "tab": "light",  "ingredients": [ { "item": "log", "amount": 2 }, { "item": "twigs", "amount": 2 } ] },
+  "rope":           { "tab": "refine", "ingredients": [ { "item": "twigs", "amount": 3 } ] },
+  "boards":         { "tab": "refine", "ingredients": [ { "item": "log", "amount": 4 } ] }
+}

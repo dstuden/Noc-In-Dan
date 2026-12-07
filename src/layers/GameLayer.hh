@@ -8,9 +8,13 @@ namespace NocInDan
     class GameLayer : public Tomos::TSceneLayer
     {
     public:
-        GameLayer();
+        explicit GameLayer( float p_quitAfter = 0.0f );
 
         void onAttach() override;
+        void onUpdate( float p_dt ) override;
+
+    private:
+        float m_quitAfter = 0.0f;
     };
 
 }  // namespace NocInDan

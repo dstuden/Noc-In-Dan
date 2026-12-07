@@ -20,6 +20,14 @@ namespace NocInDan::Noise
         return h;
     }
 
+    inline uint64_t mixSeed( uint64_t p_seed, uint64_t p_salt )
+    {
+        uint64_t z = p_seed + ( p_salt + 1 ) * 0x9E3779B97F4A7C15ull;
+        z          = ( z ^ ( z >> 30 ) ) * 0xBF58476D1CE4E5B9ull;
+        z          = ( z ^ ( z >> 27 ) ) * 0x94D049BB133111EBull;
+        return z ^ ( z >> 31 );
+    }
+
     inline uint32_t hash2( int p_x, int p_y, uint32_t p_seed )
     {
         uint32_t h = p_seed;

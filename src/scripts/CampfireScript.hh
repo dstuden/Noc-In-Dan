@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Tomos/systems/script/TScript.hh"
+#include <cmath>
+
+#include "TrackedScript.hh"
 
 namespace Tomos
 {
@@ -9,7 +11,12 @@ namespace Tomos
 
 namespace NocInDan
 {
-    class CampfireScript : public Tomos::TScript
+    inline float fireFlicker( float p_t )
+    {
+        return 0.55f * std::sin( p_t * 7.3f ) + 0.30f * std::sin( p_t * 13.1f + 1.7f ) + 0.15f * std::sin( p_t * 23.7f + 0.4f );
+    }
+
+    class CampfireScript : public TrackedScript<CampfireScript, &InGameScene::m_fires>
     {
     public:
         void onStart() override;

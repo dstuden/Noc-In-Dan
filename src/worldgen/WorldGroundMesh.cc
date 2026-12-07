@@ -19,11 +19,6 @@ namespace NocInDan
                      std::min( ( p_chunkY + 1 ) * WorldMap::kChunkCells, p_world.m_height ) };
         }
 
-        bool isLandCell( const WorldMap& p_world, int p_x, int p_y )
-        {
-            return p_world.inBounds( p_x, p_y ) && isLandGround( p_world.tile( p_x, p_y ).m_ground );
-        }
-
         std::unique_ptr<Tomos::TVkMesh> upload( Tomos::TVkGpu& p_gpu, Tomos::TCpuMeshData& p_mesh )
         {
             p_mesh.m_normals.assign( p_mesh.m_positions.size(), g_kUp );
@@ -38,19 +33,20 @@ namespace NocInDan
             }
             return Tomos::TGltfLoader::uploadMesh( p_mesh, p_gpu );
         }
-    }
+    }  // namespace
 
-    std::vector<std::byte> buildGroundShaderData( const WorldMap& p_world, std::span<const GroundLayerGpu> p_layers )
+    std::vector<std::byte> buildGroundShaderData( const WorldMap& p_world, std::span<const GroundLayerGpu> p_layers, uint32_t p_cliffSlot )
     {
         struct Header
         {
-            uint32_t m_width, m_height, m_pad0, m_pad1;
+            uint32_t m_width, m_height, m_oceanLayer, m_cliffSlot;
         };
         const size_t layerBytes = g_kMaxGroundLayers * sizeof( GroundLayerGpu );
         const size_t idWords    = ( p_world.m_tiles.size() + 3 ) / 4;
 
         std::vector<std::byte> data( sizeof( Header ) + layerBytes + idWords * sizeof( uint32_t ) );
-        const Header           header{ static_cast<uint32_t>( p_world.m_width ), static_cast<uint32_t>( p_world.m_height ), 0, 0 };
+        const Header header{ static_cast<uint32_t>( p_world.m_width ), static_cast<uint32_t>( p_world.m_height ), static_cast<uint32_t>( GroundTileId::Ocean ),
+                             p_cliffSlot };
         std::memcpy( data.data(), &header, sizeof( header ) );
         std::memcpy( data.data() + sizeof( Header ), p_layers.data(), std::min( p_layers.size_bytes(), layerBytes ) );
 
@@ -79,7 +75,7 @@ namespace NocInDan
         {
             for ( int cx = r.m_x0; cx < r.m_x1; ++cx )
             {
-                if ( !isLandCell( p_world, cx, cy ) ) continue;
+                if ( !p_world.landAt( cx, cy ) ) continue;
                 const auto d = static_cast<uint32_t>( ( cy - r.m_y0 ) * cols + ( cx - r.m_x0 ) );
                 const auto c = d + 1;
                 const auto a = d + static_cast<uint32_t>( cols );
@@ -95,7 +91,7 @@ namespace NocInDan
     {
         const float         half = p_world.m_cellSize * 0.5f;
         Tomos::TCpuMeshData mesh;
-        for ( const CellRect& r : mergeCellRects( p_world.m_width, p_world.m_height, [ & ]( int p_x, int p_y ) { return !isLandCell( p_world, p_x, p_y ); } ) )
+        for ( const CellRect& r : mergeCellRects( p_world.m_width, p_world.m_height, [ & ]( int p_x, int p_y ) { return !p_world.landAt( p_x, p_y ); } ) )
         {
             const float x0   = p_world.cellWorldX( r.m_x0 ) - half;
             const float x1   = p_world.cellWorldX( r.m_x1 ) + half;
@@ -111,4 +107,4 @@ namespace NocInDan
         if ( mesh.m_indices32.empty() ) return nullptr;
         return upload( p_gpu, mesh );
     }
-}
+}  // namespace NocInDan

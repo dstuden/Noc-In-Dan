@@ -23,6 +23,7 @@ namespace NocInDan
     namespace
     {
         constexpr const char* g_kGroundAssetName = "NocInDan.WorldGround";
+        constexpr const char* g_kCliffTexture    = "assets/tiles/cliff.png";
         constexpr float       g_kSlabHeight      = 0.5f;
         constexpr float       g_kWallHeight      = 4.0f;
 
@@ -48,21 +49,6 @@ namespace NocInDan
 
             p_gpu.beginUploadBatch();
 
-            if ( auto oceanMesh = makeOceanMesh( p_gpu, p_map ) )
-            {
-                const GroundTileDef&   ocean  = *findGroundTile( GroundTileId::Ocean );
-                const Tomos::TVkImage* albedo = loadAlbedo( ocean );
-
-                Tomos::TVkMaterialDesc desc{};
-                desc.m_baseColorFactor = albedo != nullptr ? glm::vec4( 1.0f ) : glm::vec4( ocean.m_tint, 1.0f );
-                desc.m_roughnessFactor = ocean.m_roughness;
-                desc.m_emissionFactor  = albedo != nullptr ? glm::vec3( 0.0f ) : ocean.m_tint * 0.05f;
-                desc.m_baseTexture     = albedo != nullptr ? albedo : &p_gpu.defaultTexture();
-
-                asset->m_meshes.push_back( std::move( oceanMesh ) );
-                pieces.push_back( { "ocean", addMaterial( desc ) } );
-            }
-
             std::array<GroundLayerGpu, g_kMaxGroundLayers> layers{};
             static_assert( static_cast<size_t>( GroundTileId::Count ) <= g_kMaxGroundLayers );
             for ( const GroundTileDef& def : builtinGroundTiles() )
@@ -76,12 +62,19 @@ namespace NocInDan
                 layer.m_blend                 = isLandGround( def.m_id ) ? 1u : 0u;
             }
 
-            const std::vector<std::byte> groundData = buildGroundShaderData( p_map, layers );
-            Tomos::TVkMaterialDesc       landDesc{};
-            landDesc.m_technique        = p_gpu.renderer()->findMeshTechnique( g_kGroundTechnique ).value_or( Tomos::TMeshTechniqueId::Forward );
-            landDesc.m_baseTexture      = &p_gpu.defaultTexture();
-            landDesc.m_storageData      = groundData;
-            const uint32_t landMaterial = addMaterial( landDesc );
+            const Tomos::TVkImage*       cliff      = p_scene.resources().loadImage( p_gpu, g_kCliffTexture, Tomos::TTexAddr::Repeat, false );
+            const std::vector<std::byte> groundData = buildGroundShaderData( p_map, layers, p_gpu.renderer()->textureSlot( cliff ) );
+            Tomos::TVkMaterialDesc       groundDesc{};
+            groundDesc.m_technique        = p_gpu.renderer()->findMeshTechnique( g_kGroundTechnique ).value_or( Tomos::TMeshTechniqueId::Forward );
+            groundDesc.m_baseTexture      = &p_gpu.defaultTexture();
+            groundDesc.m_storageData      = groundData;
+            const uint32_t groundMaterial = addMaterial( groundDesc );
+
+            if ( auto oceanMesh = makeOceanMesh( p_gpu, p_map ) )
+            {
+                asset->m_meshes.push_back( std::move( oceanMesh ) );
+                pieces.push_back( { "ocean", groundMaterial } );
+            }
 
             for ( int cy = 0; cy < p_map.chunkCountY(); ++cy )
             {
@@ -90,7 +83,7 @@ namespace NocInDan
                     auto mesh = makeLandChunkMesh( p_gpu, p_map, cx, cy );
                     if ( mesh == nullptr ) continue;
                     asset->m_meshes.push_back( std::move( mesh ) );
-                    pieces.push_back( { "land " + std::to_string( cx ) + "," + std::to_string( cy ), landMaterial } );
+                    pieces.push_back( { "land " + std::to_string( cx ) + "," + std::to_string( cy ), groundMaterial } );
                 }
             }
 
@@ -111,7 +104,7 @@ namespace NocInDan
                                                                false );
             }
         }
-    }
+    }  // namespace
 
     void buildWorldGeometry( Tomos::TScene& p_scene, Tomos::TVkGpu& p_gpu, Tomos::TSceneNode& p_parent, const WorldMap& p_map )
     {
@@ -132,4 +125,4 @@ namespace NocInDan
             makeStaticBox( wall, { box.m_center.x, 0.5f * g_kWallHeight, box.m_center.y }, { box.m_size.x, g_kWallHeight, box.m_size.y } );
         }
     }
-}
+}  // namespace NocInDan

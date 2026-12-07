@@ -2,32 +2,27 @@
 
 #include "../time/GameCalendar.hh"
 #include "../time/WorldClock.hh"
-#include "Tomos/systems/script/TScript.hh"
+#include "TrackedScript.hh"
 
 namespace Tomos
 {
     class TLightComponent;
     class TColorGradeComponent;
-}
+}  // namespace Tomos
 
 namespace NocInDan
 {
-    class InGameScene;
-
-    class SunOrbitScript : public Tomos::TScript
+    class SunOrbitScript : public TrackedScript<SunOrbitScript, &InGameScene::m_sun>
     {
     public:
-        void onAttach() override;
         void onStart() override;
-        void onDetach() override;
         void update( float p_dt ) override;
 
         WorldClock m_clock{};
 
     private:
-        InGameScene*                 m_scene   = nullptr;
         Tomos::TLightComponent*      m_light   = nullptr;
         Tomos::TLightComponent*      m_ambient = nullptr;
         Tomos::TColorGradeComponent* m_grade   = nullptr;
     };
-}
+}  // namespace NocInDan

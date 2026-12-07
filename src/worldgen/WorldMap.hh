@@ -19,7 +19,7 @@ namespace NocInDan
 
     struct WorldSpawn
     {
-        std::string m_prefabId;
+        std::string m_id;
         float       m_x = 0.0f;
         float       m_z = 0.0f;
     };
@@ -28,13 +28,14 @@ namespace NocInDan
     {
         static constexpr int kChunkCells = 16;
 
-        uint64_t   m_seed   = 0;
-        int        m_width  = 0;
-        int        m_height = 0;
-        float      m_cellSize = 8.0f;
+        uint64_t m_seed     = 0;
+        int      m_width    = 0;
+        int      m_height   = 0;
+        float    m_cellSize = 8.0f;
 
-        std::vector<WorldTile> m_tiles;
+        std::vector<WorldTile>  m_tiles;
         std::vector<WorldSpawn> m_spawns;
+        std::vector<WorldSpawn> m_mobSpawns;
 
         int m_playerSpawnX = 0;
         int m_playerSpawnY = 0;
@@ -43,6 +44,7 @@ namespace NocInDan
         WorldTile& tile( int p_x, int p_y ) { return m_tiles[ cellIndex( p_x, p_y ) ]; }
         const WorldTile& tile( int p_x, int p_y ) const { return m_tiles[ cellIndex( p_x, p_y ) ]; }
         bool             inBounds( int p_x, int p_y ) const { return p_x >= 0 && p_y >= 0 && p_x < m_width && p_y < m_height; }
+        bool             landAt( int p_x, int p_y ) const { return inBounds( p_x, p_y ) && isLandGround( tile( p_x, p_y ).m_ground ); }
 
         float cellWorldX( int p_x ) const { return ( static_cast<float>( p_x ) + 0.5f - 0.5f * static_cast<float>( m_width ) ) * m_cellSize; }
         float cellWorldZ( int p_y ) const { return ( static_cast<float>( p_y ) + 0.5f - 0.5f * static_cast<float>( m_height ) ) * m_cellSize; }
@@ -86,4 +88,4 @@ namespace NocInDan
             return static_cast<size_t>( chunkY * chunkCountX() + chunkX );
         }
     };
-}
+}  // namespace NocInDan

@@ -93,7 +93,6 @@ namespace NocInDan
         sprite.m_color     = { 1.0f, 1.0f, 1.0f, 0.0f };
         sprite.m_mode      = Tomos::TBillboardMode::Spherical;
         sprite.m_alphaMode = Tomos::TSpriteAlphaMode::Blend;
-        sprite.m_emissive  = 1.0f;  // the intro scene has no lights
 
         auto& camNode = p_scene.createNode( "IntroCamera" );
         p_scene.addChild( &camNode );

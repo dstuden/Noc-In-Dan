@@ -7,7 +7,9 @@
 #include "components/TiltedCameraComponent.hh"
 #include "physics/Layers.hh"
 #include "scripts/CampfireScript.hh"
+#include "scripts/ChestScript.hh"
 #include "scripts/MobScript.hh"
+#include "scripts/PickupScript.hh"
 #include "scripts/PlayerScript.hh"
 #include "scripts/SunOrbitScript.hh"
 #include "scripts/WorldScript.hh"
@@ -31,5 +33,7 @@ namespace NocInDan
         scripts.registerType<WorldScript>( "World" );
         scripts.registerType<SunOrbitScript>( "SunOrbit" );
         scripts.registerType<CampfireScript>( "Campfire" );
+        scripts.registerType<ChestScript>( "Chest" );
+        scripts.registerType<PickupScript>( "Pickup" );
     }
 }  // namespace NocInDan

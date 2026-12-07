@@ -13,18 +13,29 @@ add_executable(NocInDan
 	src/main.cc
 	src/App.cc
 	src/App.hh
-	src/survival/Item.cc
+	src/data/Catalogs.cc
+	src/data/Catalogs.hh
+	src/mobs/MobDef.hh
+	src/combat/Attack.hh
 	src/survival/Item.hh
 	src/survival/Inventory.cc
 	src/survival/Inventory.hh
 	src/survival/Stat.hh
 	src/time/GameCalendar.hh
+	src/survival/Survival.cc
 	src/survival/Survival.hh
+	src/survival/Recipe.hh
+	src/survival/Loot.hh
 	src/time/WorldClock.hh
 	src/scripts/PlayerScript.cc
 	src/scripts/PlayerScript.hh
 	src/scripts/MobScript.cc
 	src/scripts/MobScript.hh
+	src/scripts/TrackedScript.hh
+	src/scripts/PickupScript.cc
+	src/scripts/PickupScript.hh
+	src/scripts/ChestScript.cc
+	src/scripts/ChestScript.hh
 	src/scripts/WorldScript.cc
 	src/scripts/WorldScript.hh
 	src/layers/GameLayer.cc
@@ -68,8 +79,6 @@ add_executable(NocInDan
 	src/movement/Locomotion.cc
 	src/movement/Locomotion.hh
 	src/prefabs/PrefabDef.hh
-	src/prefabs/PrefabCatalog.cc
-	src/prefabs/PrefabCatalog.hh
 	src/prefabs/PrefabBuilder.cc
 	src/prefabs/PrefabBuilder.hh
 	src/physics/Layers.hh

@@ -1,0 +1,249 @@
+{
+  "tree_large": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [2.555, 7.04667],
+    "uvMin": [0.04063, 0.01562],
+    "uvMax": [0.21172, 0.4875],
+    "hasCollider": true,
+    "colliderRadius": 0.35,
+    "colliderHalfHeight": 3.5
+  },
+  "tree_medium": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [2.03, 5.01667],
+    "uvMin": [0.31094, 0.14844],
+    "uvMax": [0.44688, 0.48438],
+    "hasCollider": true,
+    "colliderRadius": 0.3,
+    "colliderHalfHeight": 2.625
+  },
+  "tree_small": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [1.51667, 3.64],
+    "uvMin": [0.58281, 0.24922],
+    "uvMax": [0.68437, 0.49297],
+    "hasCollider": true,
+    "colliderRadius": 0.25,
+    "colliderHalfHeight": 1.75
+  },
+  "sapling": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [0.53333, 1.36533],
+    "uvMin": [0.85625, 0.37656],
+    "uvMax": [0.89531, 0.47656],
+    "hasCollider": false
+  },
+  "bush": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [1.67467, 1.472],
+    "uvMin": [0.06406, 0.60625],
+    "uvMax": [0.18672, 0.71406],
+    "hasCollider": true,
+    "colliderRadius": 0.4,
+    "colliderHalfHeight": 0.8
+  },
+  "berry_bush": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [1.67467, 1.472],
+    "uvMin": [0.31406, 0.60625],
+    "uvMax": [0.43672, 0.71406],
+    "hasCollider": true,
+    "colliderRadius": 0.4,
+    "colliderHalfHeight": 0.8
+  },
+  "shrub": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [1.83467, 1.93067],
+    "uvMin": [0.55547, 0.58672],
+    "uvMax": [0.68984, 0.72813],
+    "hasCollider": true,
+    "colliderRadius": 0.45,
+    "colliderHalfHeight": 0.96
+  },
+  "berry_shrub": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [1.83467, 1.93067],
+    "uvMin": [0.80547, 0.58672],
+    "uvMax": [0.93984, 0.72813],
+    "hasCollider": true,
+    "colliderRadius": 0.45,
+    "colliderHalfHeight": 0.96
+  },
+  "boulder": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [2.512, 2.328],
+    "uvMin": [0.00078, 0.77187],
+    "uvMax": [0.24609, 0.99922],
+    "hasCollider": true,
+    "colliderRadius": 0.9,
+    "colliderHalfHeight": 1.2
+  },
+  "boulder_round": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [2.528, 2.208],
+    "uvMin": [0.25156, 0.77969],
+    "uvMax": [0.49844, 0.99531],
+    "hasCollider": true,
+    "colliderRadius": 0.9,
+    "colliderHalfHeight": 1.2
+  },
+  "boulder_gold": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [2.496, 2.312],
+    "uvMin": [0.50313, 0.76953],
+    "uvMax": [0.74687, 0.99531],
+    "hasCollider": true,
+    "colliderRadius": 0.9,
+    "colliderHalfHeight": 1.2
+  },
+  "grass_tuft": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [0.5, 0.4],
+    "uvMin": [0.87578, 0.77969],
+    "uvMax": [0.89922, 0.79844],
+    "hasCollider": false
+  },
+  "grass_sprig": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [0.5, 0.35],
+    "uvMin": [0.91563, 0.83672],
+    "uvMax": [0.93906, 0.85313],
+    "hasCollider": false
+  },
+  "tall_grass": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [0.84, 0.78],
+    "uvMin": [0.79297, 0.90703],
+    "uvMax": [0.84766, 0.95781],
+    "hasCollider": false
+  },
+  "reeds": {
+    "texturePath": "assets/prefabs/environment.png",
+    "size": [0.304, 0.864],
+    "uvMin": [0.96172, 0.91563],
+    "uvMax": [0.97656, 0.95781],
+    "hasCollider": false
+  },
+  "eye_bush": {
+    "texturePath": "assets/prefabs/environment_2.png",
+    "size": [2.432, 1.74933],
+    "uvMin": [0.025, 0.10625],
+    "uvMax": [0.20312, 0.23438],
+    "hasCollider": true,
+    "colliderRadius": 0.5,
+    "colliderHalfHeight": 0.96
+  },
+  "mushroom_red": {
+    "texturePath": "assets/prefabs/environment_2.png",
+    "size": [0.79, 0.81],
+    "uvMin": [0.34219, 0.16641],
+    "uvMax": [0.40391, 0.22969],
+    "hasCollider": false
+  },
+  "mushroom_blue": {
+    "texturePath": "assets/prefabs/environment_2.png",
+    "size": [0.76999, 0.7],
+    "uvMin": [0.58594, 0.16797],
+    "uvMax": [0.64609, 0.22266],
+    "hasCollider": false
+  },
+  "chest": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [1.21333, 1.02],
+    "uvMin": [0.05859, 0.08047],
+    "uvMax": [0.20078, 0.2],
+    "hasCollider": true,
+    "colliderRadius": 0.5,
+    "colliderHalfHeight": 0.5,
+    "script": "Chest"
+  },
+  "skeleton": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [1.46, 1.26],
+    "uvMin": [0.03828, 0.59297],
+    "uvMax": [0.20938, 0.74062],
+    "hasCollider": false
+  },
+  "sign": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [1.316, 1.60534],
+    "uvMin": [0.81563, 0.59219],
+    "uvMax": [0.92578, 0.72656],
+    "hasCollider": true,
+    "colliderRadius": 0.2,
+    "colliderHalfHeight": 1.12
+  },
+  "burnt_chest": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [1.44, 0.76667],
+    "uvMin": [0.04453, 0.86484],
+    "uvMax": [0.21328, 0.95469],
+    "hasCollider": true,
+    "colliderRadius": 0.5,
+    "colliderHalfHeight": 0.5,
+    "script": "Chest"
+  },
+  "burnt_tent": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [3.072, 1.99467],
+    "uvMin": [0.25156, 0.82891],
+    "uvMax": [0.47656, 0.975],
+    "hasCollider": true,
+    "colliderRadius": 1.0,
+    "colliderHalfHeight": 1.6
+  },
+  "burnt_campfire": {
+    "texturePath": "assets/structures/structures.png",
+    "size": [1.34667, 0.56],
+    "uvMin": [0.80469, 0.88281],
+    "uvMax": [0.9625, 0.94844],
+    "hasCollider": false
+  },
+  "campfire": {
+    "texturePath": "assets/prefabs/campfire.png",
+    "size": [1.4, 1.4],
+    "flipbook": { "columns": 6, "frameCount": 6, "fps": 9.0 },
+    "lit": false,
+    "script": "Campfire",
+    "hasCollider": true,
+    "colliderRadius": 0.55,
+    "colliderHalfHeight": 0.5,
+    "children": [
+      {
+        "name": "CampfireLight",
+        "transform": { "t": [0.0, 1.7, 0.0] },
+        "components": [ { "type": "light", "lightType": "point", "color": [1.0, 0.62, 0.3], "intensity": 3.0, "maxRange": 11.0, "castShadow": true } ]
+      },
+      {
+        "name": "CampfireEmbers",
+        "transform": { "t": [0.0, 0.55, 0.0] },
+        "components": [ { "type": "particleEmitter", "rate": 14.0, "lifetimeMin": 0.7, "lifetimeMax": 1.6,
+                          "velocityMin": [-0.35, 0.9, -0.35], "velocityMax": [0.35, 2.0, 0.35], "sizeStart": [0.07, 0.07], "sizeEnd": [0.015, 0.015],
+                          "colorStart": [1.0, 0.65, 0.2, 1.0], "colorEnd": [1.0, 0.15, 0.0, 0.0], "gravity": -0.5, "seed": 1 } ]
+      },
+      {
+        "name": "CampfireGlow",
+        "transform": { "t": [0.0, 0.35, 0.0] },
+        "components": [ { "type": "particleEmitter", "rate": 24.0, "lifetimeMin": 0.25, "lifetimeMax": 0.5,
+                          "velocityMin": [-0.15, 0.6, -0.15], "velocityMax": [0.15, 1.4, 0.15], "sizeStart": [0.8, 0.8], "sizeEnd": [0.12, 0.12],
+                          "colorStart": [1.0, 0.55, 0.15, 0.35], "colorEnd": [1.0, 0.25, 0.05, 0.0], "gravity": 0.0, "seed": 2 } ]
+      }
+    ]
+  },
+  "twigs_pickup": {
+    "item": "twigs",
+    "amount": 1
+  },
+  "flint_pickup": {
+    "item": "flint",
+    "amount": 1
+  },
+  "rocks_pickup": {
+    "item": "rocks",
+    "amount": 1
+  },
+  "log_pickup": {
+    "item": "log",
+    "amount": 1
+  }
+}

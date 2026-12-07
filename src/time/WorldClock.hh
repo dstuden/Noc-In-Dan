@@ -14,5 +14,17 @@ namespace NocInDan
         int    m_dayInSeason = 0;
 
         TOMOS_ANN( Tomos::Reflect::Skip{} ) DayPhase m_phase = DayPhase::Day;
+
+        void advance( float p_dt )
+        {
+            for ( m_timeOfDay += p_dt / GameCalendar::g_kDaySeconds; m_timeOfDay >= 1.0f; m_timeOfDay -= 1.0f )
+            {
+                ++m_dayCount;
+                if ( ++m_dayInSeason < GameCalendar::seasonLength( m_season ) ) continue;
+                m_dayInSeason = 0;
+                m_season      = GameCalendar::nextSeason( m_season );
+                if ( m_season == Season::Autumn ) ++m_year;
+            }
+        }
     };
-}
+}  // namespace NocInDan

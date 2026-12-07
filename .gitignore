@@ -3,6 +3,7 @@
 # build files
 build/
 build-release/
+build-asan/
 cmake-build-*/
 CMakeUserPresets.json
 

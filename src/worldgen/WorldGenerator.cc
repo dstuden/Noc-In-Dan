@@ -4,8 +4,8 @@
 #include <cassert>
 #include <cmath>
 #include <cstddef>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <glm/glm.hpp>
 #include <limits>
 #include <utility>
@@ -53,7 +53,7 @@ namespace NocInDan
             assert( anyLand && "config needs at least one land biome" );
             assert( anySpawn && "config needs a land biome that allows the player spawn" );
         }
-    }
+    }  // namespace
 
     class SpawnGrid
     {
@@ -127,6 +127,7 @@ namespace NocInDan
         placePlayerSpawn( p_config, map );
 
         placeSpawns( p_config, map );
+        placeMobs( p_config, map );
         return map;
     }
 
@@ -141,9 +142,11 @@ namespace NocInDan
         assert( !m_landCells.empty() && "island mask params leave no land" );
     }
 
-    const WorldGenerator::Cell& WorldGenerator::randomLandCell()
+    glm::vec2 WorldGenerator::randomPointIn( const WorldMap& p_map, Cell p_cell )
     {
-        return m_landCells[ static_cast<size_t>( m_rng.nextInt( 0, static_cast<int>( m_landCells.size() ) - 1 ) ) ];
+        const float x = p_map.cellWorldX( p_cell.first ) + m_rng.nextFloat( -0.5f, 0.5f ) * p_map.m_cellSize;
+        const float z = p_map.cellWorldZ( p_cell.second ) + m_rng.nextFloat( -0.5f, 0.5f ) * p_map.m_cellSize;
+        return { x, z };
     }
 
     int WorldGenerator::scaleByLandArea( int p_count ) const
@@ -157,12 +160,12 @@ namespace NocInDan
 
     void WorldGenerator::addRegion( BiomeId p_biome, float p_weight )
     {
-        Cell      best     = randomLandCell();
+        Cell      best     = m_rng.pick( m_landCells );
         int       bestDist = -1;
         const int tries    = m_regions.empty() ? 0 : g_kRegionCandidates;
         for ( int i = 0; i < tries; ++i )
         {
-            const Cell& c       = randomLandCell();
+            const Cell& c       = m_rng.pick( m_landCells );
             int         nearest = std::numeric_limits<int>::max();
             for ( const RegionCenter& r : m_regions ) nearest = std::min( nearest, cellDistSq( c.first, c.second, r.m_x, r.m_y ) );
             if ( nearest > bestDist )
@@ -191,12 +194,12 @@ namespace NocInDan
         while ( static_cast<int>( m_regions.size() ) < p_config.m_regionCount )
         {
             float           pick = m_rng.nextFloat( 0.0f, totalWeight );
-            auto            it   = std::find_if( land.begin(), land.end(),
-                                                 [ & ]( const BiomeDef* p_def )
-                                                 {
-                                        pick -= p_def->m_regionWeight;
-                                        return pick <= 0.0f;
-                                                 } );
+            auto            it   = std::ranges::find_if( land,
+                                                         [ & ]( const BiomeDef* p_def )
+                                                         {
+                                                pick -= p_def->m_regionWeight;
+                                                return pick <= 0.0f;
+                                                         } );
             const BiomeDef* def  = it != land.end() ? *it : land.back();
             addRegion( def->m_id, def->m_regionWeight );
         }
@@ -250,7 +253,7 @@ namespace NocInDan
                 const auto [ x, y ] = cells[ i ];
                 ranked.emplace_back( Noise::valueNoise2( static_cast<float>( x ) * freq, static_cast<float>( y ) * freq, seed ), i );
             }
-            std::sort( ranked.begin(), ranked.end() );
+            std::ranges::sort( ranked );
 
             size_t start      = 0;
             float  cumulative = 0.0f;
@@ -282,7 +285,7 @@ namespace NocInDan
         }
         if ( candidates.empty() ) candidates = m_landCells;
 
-        const auto& [ sx, sy ] = candidates[ static_cast<size_t>( m_rng.nextInt( 0, static_cast<int>( candidates.size() ) - 1 ) ) ];
+        const auto& [ sx, sy ] = m_rng.pick( candidates );
         p_map.m_playerSpawnX   = sx;
         p_map.m_playerSpawnY   = sy;
     }
@@ -301,6 +304,7 @@ namespace NocInDan
 
         const float    cellSize = p_map.m_cellSize;
         const uint32_t baseSeed = Noise::foldSeed( p_config.m_seed, 0xC1A3F5EDu );
+
 
         std::vector<Cell> eligible;
         for ( const BiomeDef& def : p_config.m_biomes )
@@ -326,24 +330,21 @@ namespace NocInDan
 
                 const int      target    = std::min( remaining, static_cast<int>( std::lround( entry.m_density * static_cast<float>( eligible.size() ) ) ) );
                 const uint32_t clumpSeed = Noise::saltSeed( baseSeed, biomeIdx ) ^ Noise::hashString( entry.m_prefabId );
-                const int      lastCell  = static_cast<int>( eligible.size() ) - 1;
 
                 int placed = 0;
                 for ( int a = 0; a < target * g_kSpawnAttemptsPerTarget && placed < target; ++a )
                 {
-                    const auto [ cx, cy ] = eligible[ static_cast<size_t>( m_rng.nextInt( 0, lastCell ) ) ];
-                    const float px        = p_map.cellWorldX( cx ) + m_rng.nextFloat( -0.5f, 0.5f ) * cellSize;
-                    const float pz        = p_map.cellWorldZ( cy ) + m_rng.nextFloat( -0.5f, 0.5f ) * cellSize;
+                    const glm::vec2 p = randomPointIn( p_map, m_rng.pick( eligible ) );
 
                     if ( entry.m_clumpFreq > 0.0f )
                     {
                         const float f = entry.m_clumpFreq / cellSize;
-                        const float n = Noise::valueNoise2( px * f, pz * f, clumpSeed );
+                        const float n = Noise::valueNoise2( p.x * f, p.y * f, clumpSeed );
                         if ( !m_rng.nextBool( glm::smoothstep( entry.m_clumpCutoff - g_kClumpEdge, entry.m_clumpCutoff + g_kClumpEdge, n ) ) ) continue;
                     }
-                    if ( grid.tooClose( px, pz, entry.m_minSpacing ) ) continue;
+                    if ( grid.tooClose( p.x, p.y, entry.m_minSpacing ) ) continue;
 
-                    grid.add( { entry.m_prefabId, px, pz } );
+                    grid.add( { entry.m_prefabId, p.x, p.y } );
                     ++placed;
                 }
 
@@ -352,4 +353,30 @@ namespace NocInDan
             }
         }
     }
-}
+
+    void WorldGenerator::placeMobs( const WorldGenConfig& p_config, WorldMap& p_map )
+    {
+        for ( const BiomeDef& def : p_config.m_biomes )
+        {
+            const auto& cells = m_cellsByBiome[ static_cast<size_t>( def.m_id ) ];
+            if ( !isLandBiome( def.m_id ) || cells.empty() ) continue;
+
+            for ( const MobSpawnEntry& entry : def.m_mobs )
+            {
+                const int groups = static_cast<int>( std::lround( entry.m_density * static_cast<float>( cells.size() ) ) );
+                for ( int g = 0; g < groups; ++g )
+                {
+                    const Cell cell = m_rng.pick( cells );
+                    if ( withinPlayerClear( cell.first, cell.second, p_map.m_playerSpawnX, p_map.m_playerSpawnY, p_config.m_playerClearRadius ) ) continue;
+
+                    const int size = m_rng.nextInt( entry.m_groupMin, std::max( entry.m_groupMin, entry.m_groupMax ) );
+                    for ( int i = 0; i < size; ++i )
+                    {
+                        const glm::vec2 p = randomPointIn( p_map, cell );
+                        p_map.m_mobSpawns.push_back( { entry.m_mobId, p.x, p.y } );
+                    }
+                }
+            }
+        }
+    }
+}  // namespace NocInDan

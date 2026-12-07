@@ -3,19 +3,12 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include "../scenes/InGameScene.hh"
 #include "Tomos/core/scene/TSceneNode.hh"
 #include "Tomos/systems/light/TLightComponent.hh"
 #include "Tomos/systems/post/TColorGradeComponent.hh"
 
 namespace NocInDan
 {
-    void SunOrbitScript::onAttach()
-    {
-        m_scene = dynamic_cast<InGameScene*>( &scene() );
-        if ( m_scene != nullptr ) m_scene->m_sun = this;
-    }
-
     void SunOrbitScript::onStart()
     {
         m_light = node().findComponent<Tomos::TLightComponent>();
@@ -29,15 +22,9 @@ namespace NocInDan
         update( 0.0f );  // apply the saved time of day before the first frame
     }
 
-    void SunOrbitScript::onDetach()
-    {
-        if ( m_scene != nullptr && m_scene->m_sun == this ) m_scene->m_sun = nullptr;
-    }
-
     void SunOrbitScript::update( float p_dt )
     {
-        const int crossed = GameCalendar::advanceTimeOfDay( m_clock.m_timeOfDay, p_dt );
-        if ( crossed > 0 ) GameCalendar::advanceDays( m_clock.m_season, m_clock.m_dayInSeason, m_clock.m_dayCount, m_clock.m_year, crossed );
+        m_clock.advance( p_dt );
 
         const SunLook look = GameCalendar::evaluateSun( m_clock.m_season, m_clock.m_timeOfDay );
         m_clock.m_phase    = look.m_phase;

@@ -47,8 +47,7 @@ namespace NocInDan
         m_heading  = m_headingTarget;
         if ( Tomos::TSceneNode* target = resolveTarget( p_cameraNode ) )
         {
-            m_focus    = glm::vec3( target->worldMatrix()[ 3 ] ) + m_targetOffset;
-            m_hasFocus = true;
+            m_focus = target->worldPosition() + m_targetOffset;
         }
     }
 
@@ -81,30 +80,18 @@ namespace NocInDan
         p_cameraNode.m_transform.setLocalTRS( p_eye, glm::quatLookAt( forward, up ), glm::vec3( 1.0f ) );
     }
 
-    void TiltedCameraComponent::follow( Tomos::TSceneNode& p_cameraNode, float p_dt, const glm::vec3* p_focusOverride )
+    void TiltedCameraComponent::follow( Tomos::TSceneNode& p_cameraNode, float p_dt )
     {
-        glm::vec3 desiredFocus = m_focus;
-        if ( p_focusOverride != nullptr )
-            desiredFocus = *p_focusOverride + m_targetOffset;
-        else if ( Tomos::TSceneNode* target = resolveTarget( p_cameraNode ) )
-            desiredFocus = glm::vec3( target->worldMatrix()[ 3 ] ) + m_targetOffset;
-
-        if ( !m_hasFocus )
-        {
-            m_focus    = desiredFocus;
-            m_hasFocus = true;
-        }
-        else
-        {
-            m_focus = damp( m_focus, desiredFocus, m_panGain, p_dt );
-        }
+        Tomos::TSceneNode* target  = resolveTarget( p_cameraNode );
+        const glm::vec3    desired = target != nullptr ? target->worldPosition() + m_targetOffset : m_focus.value_or( glm::vec3( 0.0f ) );
+        m_focus                    = m_focus ? damp( *m_focus, desired, m_panGain, p_dt ) : desired;
 
         m_heading  = damp( m_heading, m_headingTarget, m_headingGain, p_dt );
         m_distance = damp( m_distance, m_distanceTarget, m_distanceGain, p_dt );
         m_distance = glm::clamp( m_distance, m_minDist, m_maxDist );
 
         const float     pitch = pitchForDistance( m_distance );
-        const glm::vec3 eye   = eyeFromFocus( m_focus, m_heading, pitch, m_distance );
-        applyPose( p_cameraNode, eye, m_focus );
+        const glm::vec3 eye   = eyeFromFocus( *m_focus, m_heading, pitch, m_distance );
+        applyPose( p_cameraNode, eye, *m_focus );
     }
 }  // namespace NocInDan

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <glm/glm.hpp>
+#include <optional>
 
 #include "Tomos/core/scene/TSceneNode.hh"
 #include "Tomos/systems/camera/TCameraComponent.hh"
@@ -22,7 +23,7 @@ namespace NocInDan
         float m_distance                                           = 30.0f;
         TOMOS_ANN( Tomos::Reflect::Skip{} ) float m_distanceTarget = 30.0f;
         float m_minDist                                            = 15.0f;
-        float m_maxDist                                            = 200.0f;
+        float m_maxDist                                            = 50.0f;
         float m_zoomStep                                           = 4.0f;
 
         TOMOS_ANN( Tomos::Reflect::Degrees{} ) float m_heading                                           = glm::radians( 45.0f );
@@ -43,7 +44,7 @@ namespace NocInDan
         void rotate( float p_steps );
         void snap( Tomos::TSceneNode& p_cameraNode );
 
-        void follow( Tomos::TSceneNode& p_cameraNode, float p_dt, const glm::vec3* p_focusOverride = nullptr );
+        void follow( Tomos::TSceneNode& p_cameraNode, float p_dt );
 
         // Screen-up and screen-right projected onto the XZ ground plane (as x, z).
         [[nodiscard]] glm::vec2 groundForward() const { return { -std::cos( m_heading ), -std::sin( m_heading ) }; }
@@ -55,7 +56,6 @@ namespace NocInDan
         [[nodiscard]] glm::vec3          eyeFromFocus( const glm::vec3& p_focus, float p_heading, float p_pitch, float p_distance ) const;
         void                             applyPose( Tomos::TSceneNode& p_cameraNode, const glm::vec3& p_eye, const glm::vec3& p_focus );
 
-        glm::vec3 m_focus{ 0.0f };
-        bool      m_hasFocus = false;
+        std::optional<glm::vec3> m_focus;
     };
 }  // namespace NocInDan

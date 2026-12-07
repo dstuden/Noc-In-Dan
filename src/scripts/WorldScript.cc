@@ -1,8 +1,14 @@
 #include "WorldScript.hh"
 
+#include <algorithm>
+#include <format>
+#include <numeric>
+#include <ranges>
 #include <string>
 #include <vector>
 
+#include "../data/Catalogs.hh"
+#include "../entities/Entities.hh"
 #include "../prefabs/PrefabBuilder.hh"
 #include "../scenes/InGameScene.hh"
 #include "../worldgen/WorldGenConfig.hh"
@@ -20,39 +26,33 @@ namespace NocInDan
         Tomos::TScene& world = scene();
         auto&          gpu   = *Tomos::TApplication::get().gpu();
 
+        TrackedScript::onAttach();
         m_map = std::make_unique<WorldMap>( WorldGenerator{}.generate( makeDefaultWorldGenConfig( m_seed ) ) );
 
-        Tomos::TSceneNode& geometry = world.createNode( "WorldGeometry" );
-        geometry.m_transient        = true;
-        node().addChild( &geometry );
-        buildWorldGeometry( world, gpu, geometry, *m_map );
-
-        std::vector<std::vector<uint32_t>> chunkSpawns( static_cast<size_t>( m_map->chunkCountX() * m_map->chunkCountY() ) );
-        for ( uint32_t id = 0; id < m_map->m_spawns.size(); ++id )
+        auto group = [ & ]( Tomos::TSceneNode& p_parent, std::string p_name ) -> Tomos::TSceneNode&
         {
-            const WorldSpawn& s = m_map->m_spawns[ id ];
-            chunkSpawns[ m_map->chunkIndexAt( s.m_x, s.m_z ) ].push_back( id );
-        }
+            Tomos::TSceneNode& g = world.createNode( std::move( p_name ) );
+            g.m_transient        = true;
+            p_parent.addChild( &g );
+            return g;
+        };
 
-        Tomos::TSceneNode& spawns = world.createNode( "Spawns" );
-        spawns.m_transient        = true;
-        node().addChild( &spawns );
-        for ( size_t c = 0; c < chunkSpawns.size(); ++c )
-        {
-            if ( chunkSpawns[ c ].empty() ) continue;
-            Tomos::TSceneNode& chunk = world.createNode( "Chunk " + std::to_string( c ) );
-            spawns.addChild( &chunk );
-            buildSpawnChunk( world, gpu, chunk, *m_map, chunkSpawns[ c ] );
-        }
+        buildWorldGeometry( world, gpu, group( node(), "WorldGeometry" ), *m_map );
 
-        m_scene = dynamic_cast<InGameScene*>( &world );
-        if ( m_scene != nullptr ) m_scene->m_world = this;
+        auto                  chunkOf = [ & ]( uint32_t p_id ) { return m_map->chunkIndexAt( m_map->m_spawns[ p_id ].m_x, m_map->m_spawns[ p_id ].m_z ); };
+        std::vector<uint32_t> ids( m_map->m_spawns.size() );
+        std::ranges::iota( ids, 0u );
+        std::ranges::stable_sort( ids, {}, chunkOf );
 
-        TLOG_INFO() << "[WorldScript] world " << m_map->m_width << "x" << m_map->m_height << " seed=" << m_seed << " spawns=" << m_map->m_spawns.size();
+        Tomos::TSceneNode& spawns = group( node(), "Spawns" );
+        for ( const auto chunk : ids | std::views::chunk_by( [ & ]( uint32_t p_a, uint32_t p_b ) { return chunkOf( p_a ) == chunkOf( p_b ); } ) )
+            buildSpawnChunk( world, gpu, group( spawns, std::format( "Chunk {}", chunkOf( chunk.front() ) ) ), *m_map, chunk );
+
+        Tomos::TSceneNode& mobNodes = group( node(), "Mobs" );
+        for ( const WorldSpawn& s : m_map->m_mobSpawns )
+            if ( const MobDef* def = mobs().find( s.m_id ) ) spawnMob( world, mobNodes, { s.m_x, 0.0f, s.m_z }, *def );
+
+        TLOG_INFO() << "[WorldScript] world " << m_map->m_width << "x" << m_map->m_height << " seed=" << m_seed << " spawns=" << m_map->m_spawns.size()
+                    << " mobs=" << m_map->m_mobSpawns.size();
     }
-
-    void WorldScript::onDetach()
-    {
-        if ( m_scene != nullptr && m_scene->m_world == this ) m_scene->m_world = nullptr;
-    }
-}
+}  // namespace NocInDan

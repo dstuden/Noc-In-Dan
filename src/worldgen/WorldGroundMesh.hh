@@ -33,7 +33,7 @@ namespace NocInDan
     static_assert( sizeof( GroundLayerGpu ) == 32 );
 
     // Ground storage buffer: header, layer table, then u8 ground ids packed four per uint.
-    [[nodiscard]] std::vector<std::byte> buildGroundShaderData( const WorldMap& p_world, std::span<const GroundLayerGpu> p_layers );
+    [[nodiscard]] std::vector<std::byte> buildGroundShaderData( const WorldMap& p_world, std::span<const GroundLayerGpu> p_layers, uint32_t p_cliffSlot );
 
     // Land cells of one chunk (UVs = cell coordinates); nullptr if the chunk has no land.
     [[nodiscard]] std::unique_ptr<Tomos::TVkMesh> makeLandChunkMesh( Tomos::TVkGpu& p_gpu, const WorldMap& p_world, int p_chunkX, int p_chunkY );

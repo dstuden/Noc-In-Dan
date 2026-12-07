@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <glm/glm.hpp>
 #include <utility>
 #include <vector>
 
@@ -33,8 +34,9 @@ namespace NocInDan
         void assignGroundTiles( const WorldGenConfig& p_config, WorldMap& p_map ) const;
         void placePlayerSpawn( const WorldGenConfig& p_config, WorldMap& p_map );
         void placeSpawns( const WorldGenConfig& p_config, WorldMap& p_map );
+        void placeMobs( const WorldGenConfig& p_config, WorldMap& p_map );
 
-        [[nodiscard]] const Cell& randomLandCell();
+        [[nodiscard]] glm::vec2   randomPointIn( const WorldMap& p_map, Cell p_cell );
         [[nodiscard]] int         scaleByLandArea( int p_count ) const;
         [[nodiscard]] static bool isInteriorCell( const WorldMap& p_map, int p_x, int p_y, BiomeId p_biome );
 
@@ -43,4 +45,4 @@ namespace NocInDan
         std::vector<RegionCenter>                                            m_regions;
         std::array<std::vector<Cell>, static_cast<size_t>( BiomeId::Count )> m_cellsByBiome;
     };
-}
+}  // namespace NocInDan
